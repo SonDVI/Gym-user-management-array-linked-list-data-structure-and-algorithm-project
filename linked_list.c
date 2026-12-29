@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <windows.h>
+#define SEARCH_RUNS 10000
 //define
 typedef struct {
     char ma_ban_ghi[16];
@@ -207,9 +208,9 @@ void InsertionSort_gia_goi_vnd(LinkedList* list){
 }
 
 // SEARCHING - ALGORITHM
+// Sap xep theo truong can tim truoc khi bat dau do thoi gian.
 //Binary Search - gia_goi_vnd
 Node* BSearch_gia_goi_vnd(LinkedList* list, long long gia_goi){
-    InsertionSort_gia_goi_vnd(list);
     Node* left = list->head;
     size_t n = list->size;
 
@@ -234,7 +235,6 @@ Node* BSearch_gia_goi_vnd(LinkedList* list, long long gia_goi){
 }
 //Binary Search - phi_pt_vnd
 Node* BSearch_phi_pt_vnd(LinkedList* list, long long phi_pt){
-    InsertionSort_phi_pt_vnd(list);
     Node* left = list->head;
     size_t n = list->size;
 
@@ -374,6 +374,8 @@ int main(){
     char filename[256];
     char input[32];
     int choice;
+    LARGE_INTEGER frequency, start, end;
+    QueryPerformanceFrequency(&frequency);
 
     // Load CSV
 
@@ -424,20 +426,39 @@ int main(){
                 break;
             case 2:
                 // Insertion Sort
+                QueryPerformanceCounter(&start);
                 InsertionSort_phi_pt_vnd(&list);
+                QueryPerformanceCounter(&end);
                 showSortedResult(&list, true);
+                printf("Thoi gian sort: %.6f ms\n",
+                       (end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart);
                 break;
             case 3:
+                QueryPerformanceCounter(&start);
                 InsertionSort_gia_goi_vnd(&list);
+                QueryPerformanceCounter(&end);
                 showSortedResult(&list, false);
+                printf("Thoi gian sort: %.6f ms\n",
+                       (end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart);
                 break;
             case 4: {
                 printf("Nhap gia goi (VND): ");
                 long long gia_goi;
                 if(!readAmount(&gia_goi)) break;
 
-                Node* found = BSearch_gia_goi_vnd(&list, gia_goi);
+                InsertionSort_gia_goi_vnd(&list);
+                // Doc lai key o moi luot khi bien dich voi -O2.
+                volatile long long key = gia_goi;
+                Node* found = NULL;
+                int i;
+                QueryPerformanceCounter(&start);
+                for(i = 0; i < SEARCH_RUNS; i++){
+                    found = BSearch_gia_goi_vnd(&list, key);
+                }
+                QueryPerformanceCounter(&end);
+                double totalUs = (end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
                 printSearchResult(found);
+                printf("Search trung binh (%d lan): %.6f us/lan\n", i, totalUs / i);
                 break;
             }
             case 5: {
@@ -445,8 +466,19 @@ int main(){
                 long long phi_pt;
                 if(!readAmount(&phi_pt)) break;
 
-                Node* found = BSearch_phi_pt_vnd(&list, phi_pt);
+                InsertionSort_phi_pt_vnd(&list);
+                // Doc lai key o moi luot khi bien dich voi -O2.
+                volatile long long key = phi_pt;
+                Node* found = NULL;
+                int i;
+                QueryPerformanceCounter(&start);
+                for(i = 0; i < SEARCH_RUNS; i++){
+                    found = BSearch_phi_pt_vnd(&list, key);
+                }
+                QueryPerformanceCounter(&end);
+                double totalUs = (end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
                 printSearchResult(found);
+                printf("Search trung binh (%d lan): %.6f us/lan\n", i, totalUs / i);
                 break;
             }
         }
