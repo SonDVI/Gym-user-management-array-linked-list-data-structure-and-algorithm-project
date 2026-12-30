@@ -1,0 +1,1298 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym User Manager • Ôn bảo vệ DSA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#162e34;font:17px/1.65 'Segoe UI',Arial,sans-serif}main,nav>div{max-width:970px;margin:auto;padding:0 5%}nav{background:#12343b;position:sticky;top:0;z-index:1}nav div{display:flex;overflow:auto;gap:20px}nav a{color:#fff;white-space:nowrap;padding:12px 0;font-size:14px;text-decoration:none}a{color:#026e67;text-underline-offset:3px}h1,h2,h3{line-height:1.25;letter-spacing:-.025em}h1{font-size:clamp(36px,6vw,58px);margin:8px 0 20px}h2{font-size:29px;margin:50px 0 18px}h3{font-size:20px;margin:15px 0 8px}p{margin:.65em 0}header{padding-top:45px}small,.tag{color:#166962;font-weight:650;letter-spacing:.06em;font-size:13px}article,aside{background:white;border:1px solid #dae3dc;padding:18px 22px;margin:15px 0;border-radius:12px}aside{background:#e3f1e9;border:0}article.focus{border-left:5px solid #008271}article:target,details:target{outline:3px solid #dd9242}summary{cursor:pointer;padding:7px 0;color:#086c61;font-weight:600}pre{font:14px/1.6 Consolas,monospace;background:#102f39;color:#f2fff9;border-radius:8px;padding:14px;overflow:auto}pre i{color:#98cabc;font-style:normal}code{font: .92em Consolas,monospace;color:#88511c;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #ccd9d3;overflow-wrap:anywhere}th{background:#dcebe4}button,select{font:inherit;padding:8px 14px;border:1px solid #006458;background:white;color:#00564c;border-radius:8px;cursor:pointer;max-width:100%}button.go{background:#006458;color:white}button:disabled{opacity:.45}button,select{margin:3px}details.exam{background:white;border-bottom:1px solid #d9e0dc;padding:10px 17px}details.exam summary{color:#183d46}details.exam p{padding-left:12px;border-left:3px solid #39a18b}*{scroll-margin-top:72px}footer{margin:50px 0;color:#476469}#index a{display:block;font:15px/1.8 Consolas,monospace;overflow-wrap:anywhere}#index div{columns:2}#mock:empty{display:none}#mock{padding:14px 0}li{margin-bottom:7px}strong{color:#124f52}@media(max-width:600px){#index div{columns:1}article,aside{padding:12px}body{font-size:16px}td,th{padding:6px 4px;font-size:14px}}@media print{nav,button,select,#index,#mock,.src{display:none}body{background:white;font-size:10pt}main{padding:0}article,aside,.exam{break-inside:avoid}h2{break-after:avoid}pre{white-space:pre-wrap;color:black;background:none}#exam{break-before:page}}</style>
+<nav><div><a href="#top">Tổng quan</a><a href="#defs">Khai báo</a><a href="#index">45 hàm</a><a href="#focus">Mô phỏng</a><a href="#f860">main()</a><a href="#bench">Đo thời gian</a><a href="#exam">52 câu vấn đáp</a></div></nav>
+<main id="top"><header><small>HUST &nbsp; / &nbsp; CẤU TRÚC DỮ LIỆU VÀ GIẢI THUẬT</small><h1>Gym User Manager</h1><p>Ôn bảo vệ theo bản tích hợp <code>orca_share_media1798608073287_7543909036223767519.c</code> · 1.278 dòng. Dòng màu xanh ở lề đánh dấu các hàm trọng tâm của phần danh sách đơn.</p></header>
+<aside><b>Nếu chỉ còn 25 phút</b><p>Dành 5 phút trình bày luồng dữ liệu và <a href="#f49">ba hàm quản lý node</a>, 8 phút <a href="#focus">vẽ tay hai thuật toán</a>, 5 phút đọc <a href="#f860">main và cờ thứ tự</a>, 7 phút <a href="#exam">bốc đề vấn đáp</a>. Khi bị hỏi một hàm, nói lần lượt đầu vào, điều kiện cần, thao tác, kết quả và chi phí.</p></aside>
+<h2>Bài nói mở đầu khoảng 45 giây</h2>
+<p>“Nhóm em quản lý các bản ghi phòng tập bằng C. Chương trình đọc CSV vào danh sách liên kết đơn rồi sao chép từng bản ghi sang mảng để triển khai và so sánh thuật toán. Hai cấu trúc có thể sắp xếp độc lập. Khi sửa dữ liệu, nhóm dùng mã bản ghi để tìm đúng đối tượng ở mỗi cấu trúc và lưu CSV từ danh sách. Em phụ trách cấu trúc danh sách đơn, Insertion Sort và Binary Search theo giá gói và phí PT. Điểm đáng chú ý là tìm nhị phân trên danh sách giảm số lần so sánh khóa, nhưng vẫn phải lần theo con trỏ để tới phần tử giữa.”</p>
+<pre>CSV → loadCSV → danh sách đơn → syncListToArray → mảng
+                     ↓                              ↓
+               Insertion / Quick             Selection / Merge
+                     ↓                              ↓
+               Binary / Linear               Binary / Linear
+
+Thêm, sửa, xóa → cập nhật cả hai → saveCSV từ danh sách</pre>
+<p><b>Dữ liệu kiểm tra.</b> File <code>file_2.csv</code> trong thư mục project có 10.000 dòng dữ liệu, 10.000 mã bản ghi, 2.460 mã khách hàng. Chỉ có 6 mức giá gói và 4 mức phí PT. Có 5.359 dòng phí 0 và 1.715 dòng giá 1.350.000 đồng. Đây là lý do cần hiểu khóa trùng, tính ổn định và khác biệt giữa tìm một với tìm tất cả.</p>
+<h2 id="defs">01 · Đọc phần khai báo</h2>
+<p><b>#include</b> đưa khai báo từ header vào trước khi biên dịch. <b>#define</b> cho bộ tiền xử lý thay tên bằng giá trị. <b>typedef</b> đặt tên cho kiểu dữ liệu. Các khai báo kiểu chưa tạo ra 10.000 đối tượng.</p>
+<table><tr><th>Header</th><th>Vai trò thực tế</th></tr>
+<tr><td>stdio.h</td><td>FILE, fopen, fclose, fprintf, printf, puts, putchar, perror, fgets, sscanf, getchar, ferror, feof, stdin, stderr và EOF phục vụ file và console.</td></tr>
+<tr><td>stdlib.h</td><td>malloc cấp một vùng nhớ và trả NULL nếu thất bại. free trả vùng đã cấp.</td></tr>
+<tr><td>limits.h</td><td>LLONG_MAX là giá trị long long dương lớn nhất, dùng kiểm tra trước khi nhân 10.</td></tr>
+<tr><td>string.h</td><td>strlen đếm byte trước ký tự kết thúc, strcpy chép cả ký tự kết thúc, strcmp so nội dung, strchr tìm một ký tự, strcspn tìm độ dài đoạn đầu chưa gặp ký tự cấm.</td></tr>
+<tr><td>stdbool.h</td><td>bool, true và false cho hàm báo trạng thái và lựa chọn byPT.</td></tr>
+<tr><td>windows.h</td><td>Thiết lập bảng mã UTF-8, ước lượng độ rộng cột và đo thời gian bằng bộ đếm Windows. Đây là phụ thuộc nền tảng.</td></tr></table>
+<p><b>MAX_RECORDS = 10050.</b> Số ô mảng cấp sẵn và giới hạn nhóm áp cho cả lúc nạp list lẫn thêm qua menu. Với file mẫu còn 50 chỗ. Riêng appendRecord không tự chặn.</p>
+<p><b>LIST_SEARCH_RUNS = ARRAY_SEARCH_RUNS = 1000000.</b> Số truy vấn lặp trong mỗi khoảng đo. Con số 10.000 là kích thước file mẫu. Trong công thức thời gian, 1.000.000 còn có vai trò khác là số micro giây trong một giây.</p><details class="src"><summary>Xem mã gốc · dòng 1–10</summary><pre><i>   1</i>  #include &lt;stdio.h&gt;
+<i>   2</i>  #include &lt;stdlib.h&gt;
+<i>   3</i>  #include &lt;limits.h&gt;
+<i>   4</i>  #include &lt;string.h&gt;
+<i>   5</i>  #include &lt;stdbool.h&gt;
+<i>   6</i>  #include &lt;windows.h&gt;
+<i>   7</i>  
+<i>   8</i>  #define MAX_RECORDS 10050
+<i>   9</i>  #define LIST_SEARCH_RUNS 1000000
+<i>  10</i>  #define ARRAY_SEARCH_RUNS 1000000
+<i>  11</i>  </pre></details><div id="f12"></div><div id="f38"></div><div id="f43"></div><h3>Ba kiểu dữ liệu và 23 trường</h3>
+<p><b>GymRecord</b> gom dữ liệu của một dòng. Bảng đi đúng thứ tự mà sscanf đọc. Chuỗi char[N] chứa tối đa N−1 byte nội dung nếu dùng làm chuỗi C. Tên tiếng Việt có thể chiếm nhiều byte cho một chữ.</p>
+<table><tr><th>Cột</th><th>Trường và ý nghĩa</th></tr>
+<tr><td>1–2</td><td>ma_ban_ghi định danh dòng, ngay_ghi_nhan lưu ngày dạng chữ YYYY-MM-DD.</td></tr>
+<tr><td>3–7</td><td>ma_co_so, ten_co_so, thanh_pho mô tả chi nhánh. ma_quan_ly và ten_quan_ly xác định quản lý.</td></tr>
+<tr><td>8–13</td><td>ma_khach_hang, ten_khach_hang, gioi_tinh_kh, nam_sinh_kh (int), so_dien_thoai_kh và email_kh. Điện thoại là chuỗi để giữ số 0 đầu.</td></tr>
+<tr><td>14–16</td><td>goi_tap là tên, gia_goi_vnd là giá nguyên long long, trang_thai_the là trạng thái thành viên.</td></tr>
+<tr><td>17–20</td><td>ma_hlv, ten_hlv và chuyen_mon_hlv mô tả huấn luyện viên, bo_mon ghi hoạt động tập.</td></tr>
+<tr><td>21–23</td><td>thoi_luong_phut (int), phi_pt_vnd (long long, phí huấn luyện cá nhân) và danh_gia_kh (int). Giá gói và phí PT là hai tiêu chí độc lập.</td></tr></table>
+<p><b>Node</b> chứa trực tiếp một GymRecord và địa chỉ node kế. Trong thân khai báo dùng struct Node* vì tên typedef Node chỉ hoàn thành ở cuối. <b>LinkedList</b> là bộ ba head, tail, size. size_t là số nguyên không dấu, in bằng %zu. n của mảng là int, in %d. Hai trường tiền in %lld.</p>
+<pre>Rỗng     head = tail = NULL                  size = 0
+Một      head → [A | NULL] ← tail             size = 1
+Nhiều    head → [A] → [B] → [C] → NULL        size = 3
+                             ↑ tail</pre>
+<p><b>Đọc ký hiệu.</b> &amp;list lấy địa chỉ. Trong khai báo Node* p, p chứa địa chỉ node. Khi dùng trong biểu thức, *p là node tại địa chỉ đó. p->data tương đương (*p).data. Trong list.head->data.phi_pt_vnd, list và data là struct, head là con trỏ. Dấu chấm truy cập thành viên của struct, mũi tên truy cập qua con trỏ.</p>
+<p><b>Thử đo trên GCC 64-bit của máy.</b> sizeof(GymRecord) = 744, sizeof(Node) = 752, sizeof(LinkedList) = 24, con trỏ = 8 byte. Bộ nhớ mảng đặt trước là 10.050 × 744 = 7.477.200 byte. Với 10.000 node, phần node chiếm 7.520.000 byte, chưa tính chi phí bộ cấp phát. Số đo có thể đổi theo kiến trúc và căn chỉnh bộ nhớ.</p>
+<p><b>Đọc chữ ký.</b> void không trả giá trị. bool báo đúng/sai. Node* trả địa chỉ hoặc NULL. int ở hàm tìm mảng trả chỉ số hoặc −1. Mảng làm tham số suy biến thành con trỏ nên truyền thêm n. static trước hàm giới hạn liên kết trong đơn vị biên dịch. const char* không cho sửa nội dung qua con trỏ ấy. byPT ? A : B chọn A khi byPT đúng. Toán tử &amp;&amp; và || có thể bỏ qua vế sau khi đã xác định kết quả.</p><details class="src"><summary>Xem mã gốc · dòng 12–48</summary><pre><i>  12</i>  typedef struct {
+<i>  13</i>      char ma_ban_ghi[16];
+<i>  14</i>      char ngay_ghi_nhan[16];
+<i>  15</i>      char ma_co_so[16];
+<i>  16</i>      char ten_co_so[64];
+<i>  17</i>      char thanh_pho[32];
+<i>  18</i>      char ma_quan_ly[16];
+<i>  19</i>      char ten_quan_ly[64];
+<i>  20</i>      char ma_khach_hang[16];
+<i>  21</i>      char ten_khach_hang[64];
+<i>  22</i>      char gioi_tinh_kh[16];
+<i>  23</i>      int nam_sinh_kh;
+<i>  24</i>      char so_dien_thoai_kh[16];
+<i>  25</i>      char email_kh[100];
+<i>  26</i>      char goi_tap[64];
+<i>  27</i>      long long gia_goi_vnd;
+<i>  28</i>      char trang_thai_the[32];
+<i>  29</i>      char ma_hlv[16];
+<i>  30</i>      char ten_hlv[64];
+<i>  31</i>      char chuyen_mon_hlv[64];
+<i>  32</i>      char bo_mon[32];
+<i>  33</i>      int thoi_luong_phut;
+<i>  34</i>      long long phi_pt_vnd;
+<i>  35</i>      int danh_gia_kh;
+<i>  36</i>  } GymRecord;
+<i>  37</i>  
+<i>  38</i>  typedef struct Node {
+<i>  39</i>      GymRecord data;
+<i>  40</i>      struct Node* next;
+<i>  41</i>  } Node;
+<i>  42</i>  
+<i>  43</i>  typedef struct {
+<i>  44</i>      Node* head;
+<i>  45</i>      Node* tail;
+<i>  46</i>      size_t size;
+<i>  47</i>  } LinkedList;
+<i>  48</i>  </pre></details><details id="index"><summary>Mục lục · 45 hàm theo dòng nguồn</summary><div><a href="#f49">49 · init</a><a href="#f55">55 · appendRecord</a><a href="#f75">75 · freeList</a><a href="#f86">86 · syncListToArray</a><a href="#f95">95 · parseRecord</a><a href="#f125">125 · loadCSV</a><a href="#f166">166 · saveCSV</a><a href="#f189">189 · readAmount</a><a href="#f211">211 · readLine</a><a href="#f220">220 · printCell</a><a href="#f227">227 · printRecordDetail</a><a href="#f239">239 · showFirst10</a><a href="#f260">260 · showSortedList</a><a href="#f297">297 · showSortedArray</a><a href="#f329">329 · findNodeByMa</a><a href="#f338">338 · findArrayByMa</a><a href="#f347">347 · addRecord</a><a href="#f392">392 · updateRecord</a><a href="#f431">431 · deleteRecord</a><a href="#f473">473 · Swap</a><a href="#f479">479 · InsertionSort_phi_pt_vnd</a><a href="#f504">504 · InsertionSort_gia_goi_vnd</a><a href="#f529">529 · partition_gia_goi_vnd</a><a href="#f545">545 · quickSortRec_gia_goi_vnd</a><a href="#f563">563 · QuickSort_gia_goi_vnd</a><a href="#f575">575 · partition_phi_pt_vnd</a><a href="#f591">591 · quickSortRec_phi_pt_vnd</a><a href="#f609">609 · QuickSort_phi_pt_vnd</a><a href="#f621">621 · BSearch_gia_goi_vnd_List</a><a href="#f643">643 · BSearch_phi_pt_vnd_List</a><a href="#f665">665 · LinearSearch_gia_goi_vnd_List</a><a href="#f674">674 · LinearSearch_phi_pt_vnd_List</a><a href="#f683">683 · SelectionSort_phi_pt_vnd_Arr</a><a href="#f698">698 · SelectionSort_gia_goi_vnd_Arr</a><a href="#f713">713 · BSearch_phi_pt_vnd_Arr</a><a href="#f727">727 · BinarySearch_phi_pt_vnd_Arr</a><a href="#f731">731 · BSearch_gia_goi_vnd_Arr</a><a href="#f745">745 · BinarySearch_gia_goi_vnd_Arr</a><a href="#f750">750 · merge_phi_pt_vnd</a><a href="#f788">788 · MergeSort_phi_pt_vnd_Arr</a><a href="#f797">797 · merge_gia_goi_vnd</a><a href="#f835">835 · MergeSort_gia_goi_vnd_Arr</a><a href="#f844">844 · LinearSearch_phi_pt_vnd_Arr</a><a href="#f852">852 · LinearSearch_gia_goi_vnd_Arr</a><a href="#f860">860 · main</a></div></details><h2>02 · Danh sách và dữ liệu CSV</h2><article id="f49" class="focus"><small>DÒNG 49–54</small> &nbsp; <code>void init(LinkedList* A)</code><h3>Khởi tạo danh sách rỗng</h3><p>Nhận địa chỉ của biến quản lý danh sách. Ghi NULL vào head và tail, ghi 0 vào size. Hàm gọi thấy được thay đổi vì A trỏ về chính biến của nó.</p><p><strong>Khi bảo vệ</strong> · O(1). Chỉ dùng cho danh sách mới hoặc đã giải phóng. Gọi lại trên danh sách đang chứa node sẽ làm mất đường tới các node đó.</p><details class="src"><summary>Xem mã gốc · dòng 49–54</summary><pre><i>  49</i>  void init(LinkedList* A) {
+<i>  50</i>      A-&gt;head = NULL;
+<i>  51</i>      A-&gt;tail = NULL;
+<i>  52</i>      A-&gt;size = 0;
+<i>  53</i>  }
+<i>  54</i>  </pre></details></article><article id="f55" class="focus"><small>DÒNG 55–74</small> &nbsp; <code>bool appendRecord(LinkedList* list, GymRecord* record)</code><h3>Nối một bản ghi vào cuối</h3><p>Cấp phát đúng sizeof(*PNode). Nếu malloc trả NULL, trả false trước khi thay đổi danh sách. Gán *record vào data, đặt next = NULL. Khi đã có đuôi, nối đuôi cũ tới PNode. Nếu rỗng, đặt head bằng PNode. Cuối cùng cập nhật tail và tăng size, trả true.</p><p><strong>Khi bảo vệ</strong> · O(1) cho bản ghi kích thước cố định. Đổi tail trước khi nối có thể làm node mới tự trỏ vào nó. Hàm không kiểm tra trùng mã hay giới hạn dung lượng.</p><details class="src"><summary>Xem mã gốc · dòng 55–74</summary><pre><i>  55</i>  bool appendRecord(LinkedList* list, GymRecord* record) {
+<i>  56</i>      Node* PNode = (Node*)malloc(sizeof(*PNode));
+<i>  57</i>      if (PNode == NULL) {
+<i>  58</i>          return false;
+<i>  59</i>      }
+<i>  60</i>  
+<i>  61</i>      PNode-&gt;data = *record;
+<i>  62</i>      PNode-&gt;next = NULL;
+<i>  63</i>  
+<i>  64</i>      if (list-&gt;tail != NULL) {
+<i>  65</i>          list-&gt;tail-&gt;next = PNode;
+<i>  66</i>      } else {
+<i>  67</i>          list-&gt;head = PNode;
+<i>  68</i>      }
+<i>  69</i>  
+<i>  70</i>      list-&gt;tail = PNode;
+<i>  71</i>      list-&gt;size++;
+<i>  72</i>      return true;
+<i>  73</i>  }
+<i>  74</i>  </pre></details></article><article id="f75" class="focus"><small>DÒNG 75–85</small> &nbsp; <code>void freeList(LinkedList* list)</code><h3>Thu hồi từng node</h3><p>Giữ đầu cũ trong PNode, chuyển head sang node kế rồi free(PNode). Lặp tới NULL. Đặt lại cả ba trường để danh sách có thể dùng tiếp.</p><p><strong>Khi bảo vệ</strong> · O(n), bộ nhớ phụ O(1). Nếu free trước rồi đọc next sẽ truy cập vùng nhớ đã giải phóng. Không free riêng data vì nó nằm trong node.</p><details class="src"><summary>Xem mã gốc · dòng 75–85</summary><pre><i>  75</i>  void freeList(LinkedList* list) {
+<i>  76</i>      while (list-&gt;head != NULL) {
+<i>  77</i>          Node* PNode = list-&gt;head;
+<i>  78</i>          list-&gt;head = list-&gt;head-&gt;next;
+<i>  79</i>          free(PNode);
+<i>  80</i>      }
+<i>  81</i>      list-&gt;head = NULL;
+<i>  82</i>      list-&gt;tail = NULL;
+<i>  83</i>      list-&gt;size = 0;
+<i>  84</i>  }
+<i>  85</i>  </pre></details></article><article id="f86" class="focus"><small>DÒNG 86–94</small> &nbsp; <code>void syncListToArray(LinkedList* list, GymRecord a[], int* n)</code><h3>Tạo bản sao mảng từ danh sách</h3><p>Duyệt từ head và chép từng p-&gt;data vào a[i]. Điều kiện i &lt; MAX_RECORDS chặn ghi vượt mảng. Gán *n = i để trả số bản ghi cho main.</p><p><strong>Khi bảo vệ</strong> · O(n). Sau khi chép, đổi a[0] không đổi node đầu. Hàm này được gọi khi nạp ban đầu. Các thao tác sửa sau đó tự cập nhật hai bản.</p><details class="src"><summary>Xem mã gốc · dòng 86–94</summary><pre><i>  86</i>  void syncListToArray(LinkedList* list, GymRecord a[], int* n) {
+<i>  87</i>      int i = 0;
+<i>  88</i>      for (Node* p = list-&gt;head; p != NULL &amp;&amp; i &lt; MAX_RECORDS; p = p-&gt;next) {
+<i>  89</i>          a[i] = p-&gt;data;
+<i>  90</i>          i++;
+<i>  91</i>      }
+<i>  92</i>      *n = i;
+<i>  93</i>  }
+<i>  94</i>  </pre></details></article><article id="f95" class="focus"><small>DÒNG 95–124</small> &nbsp; <code>bool parseRecord(char* line, GymRecord* record)</code><h3>Tách một dòng thành 23 trường</h3><p>sscanf đọc theo thứ tự cột. %15[^,] lấy tối đa 15 byte trước dấu phẩy, chừa 1 byte kết thúc cho char[16]. Dấu phẩy ngoài ngoặc phải khớp. Chuỗi truyền địa chỉ đầu mảng, số truyền &amp;trường. read đếm số phép gán thành công.</p><p><strong>Khi bảo vệ</strong> · O(L) theo độ dài dòng. read == 23 chưa chứng minh dữ liệu hợp lệ hoàn toàn. Có thể bỏ qua phần thừa cuối dòng, không xử lý đầy đủ CSV có dấu phẩy trong ngoặc kép hoặc trường rỗng.</p><details class="src"><summary>Xem mã gốc · dòng 95–124</summary><pre><i>  95</i>  bool parseRecord(char* line, GymRecord* record) {
+<i>  96</i>      int read = sscanf(line,
+<i>  97</i>          " %15[^,],%15[^,],%15[^,],%63[^,],%31[^,],%15[^,],%63[^,],%15[^,],%63[^,],%15[^,],%d,%15[^,],%99[^,],%63[^,],%lld,%31[^,],%15[^,],%63[^,],%63[^,],%31[^,],%d,%lld,%d",
+<i>  98</i>          record-&gt;ma_ban_ghi,
+<i>  99</i>          record-&gt;ngay_ghi_nhan,
+<i> 100</i>          record-&gt;ma_co_so,
+<i> 101</i>          record-&gt;ten_co_so,
+<i> 102</i>          record-&gt;thanh_pho,
+<i> 103</i>          record-&gt;ma_quan_ly,
+<i> 104</i>          record-&gt;ten_quan_ly,
+<i> 105</i>          record-&gt;ma_khach_hang,
+<i> 106</i>          record-&gt;ten_khach_hang,
+<i> 107</i>          record-&gt;gioi_tinh_kh,
+<i> 108</i>          &amp;record-&gt;nam_sinh_kh,
+<i> 109</i>          record-&gt;so_dien_thoai_kh,
+<i> 110</i>          record-&gt;email_kh,
+<i> 111</i>          record-&gt;goi_tap,
+<i> 112</i>          &amp;record-&gt;gia_goi_vnd,
+<i> 113</i>          record-&gt;trang_thai_the,
+<i> 114</i>          record-&gt;ma_hlv,
+<i> 115</i>          record-&gt;ten_hlv,
+<i> 116</i>          record-&gt;chuyen_mon_hlv,
+<i> 117</i>          record-&gt;bo_mon,
+<i> 118</i>          &amp;record-&gt;thoi_luong_phut,
+<i> 119</i>          &amp;record-&gt;phi_pt_vnd,
+<i> 120</i>          &amp;record-&gt;danh_gia_kh
+<i> 121</i>      );
+<i> 122</i>      return read == 23;
+<i> 123</i>  }
+<i> 124</i>  </pre></details></article><article id="f125" class="focus"><small>DÒNG 125–165</small> &nbsp; <code>bool loadCSV(LinkedList* list, char filename[])</code><h3>Nạp CSV an toàn vào danh sách tạm</h3><p>Mở ở chế độ r. Đọc dòng tiêu đề vào line[1024] và kiểm tra xuống dòng. Khởi tạo temp, lặp fgets → parseRecord → kiểm tra sức chứa → appendRecord. Toán tử OR (hoặc) dừng tại điều kiện lỗi đầu tiên. Lỗi thì dọn temp và đóng file. Cuối vòng kiểm tra ferror và fclose.</p><p><strong>Khi bảo vệ</strong> · Khi thành công mới freeList(list) rồi *list = temp. Phép gán chép head, tail, size trong O(1). Các node trên heap vẫn sống. Tổng O(n) với dòng giới hạn và danh sách đích ban đầu rỗng. Không xác minh tên cột.</p><details class="src"><summary>Xem mã gốc · dòng 125–165</summary><pre><i> 125</i>  bool loadCSV(LinkedList* list, char filename[]) {
+<i> 126</i>      FILE* file = fopen(filename, "r");
+<i> 127</i>      if (file == NULL) {
+<i> 128</i>          perror(filename);
+<i> 129</i>          return false;
+<i> 130</i>      }
+<i> 131</i>  
+<i> 132</i>      char line[1024];
+<i> 133</i>      GymRecord record = {0};
+<i> 134</i>  
+<i> 135</i>      if (!fgets(line, sizeof(line), file) || !strchr(line, '\n')) {
+<i> 136</i>          fprintf(stderr, "MISSING OR INCOMPLETE CSV HEADER.\n");
+<i> 137</i>          fclose(file);
+<i> 138</i>          return false;
+<i> 139</i>      }
+<i> 140</i>  
+<i> 141</i>      LinkedList temp;
+<i> 142</i>      init(&amp;temp);
+<i> 143</i>  
+<i> 144</i>      while (fgets(line, sizeof(line), file)) {
+<i> 145</i>          if ((!strchr(line, '\n') &amp;&amp; !feof(file)) ||
+<i> 146</i>              !parseRecord(line, &amp;record) ||
+<i> 147</i>              temp.size &gt;= MAX_RECORDS ||
+<i> 148</i>              !appendRecord(&amp;temp, &amp;record)) {
+<i> 149</i>              freeList(&amp;temp);
+<i> 150</i>              fclose(file);
+<i> 151</i>              return false;
+<i> 152</i>          }
+<i> 153</i>      }
+<i> 154</i>  
+<i> 155</i>      bool readError = ferror(file) != 0;
+<i> 156</i>      if (fclose(file) != 0 || readError) {
+<i> 157</i>          freeList(&amp;temp);
+<i> 158</i>          return false;
+<i> 159</i>      }
+<i> 160</i>  
+<i> 161</i>      freeList(list);
+<i> 162</i>      *list = temp;
+<i> 163</i>      return true;
+<i> 164</i>  }
+<i> 165</i>  </pre></details></article><article id="f166" class=""><small>DÒNG 166–188</small> &nbsp; <code>bool saveCSV(char filename[], LinkedList* list)</code><h3>Ghi danh sách vào CSV</h3><p>Mở w, ghi tiêu đề rồi duyệt theo next. Đặt r = &amp;p-&gt;data để dùng trực tiếp bản ghi. fprintf ghi 23 trường. Bởi vậy lần lưu tiếp theo sẽ theo thứ tự hiện tại của list, kể cả sau khi sort.</p><p><strong>Khi bảo vệ</strong> · O(n). Mở w xóa nội dung cũ. Hàm chỉ báo false khi mở thất bại, chưa kiểm tra từng lần ghi và đóng file. Nên demo bằng bản sao.</p><details class="src"><summary>Xem mã gốc · dòng 166–188</summary><pre><i> 166</i>  bool saveCSV(char filename[], LinkedList* list) {
+<i> 167</i>      FILE* file = fopen(filename, "w");
+<i> 168</i>      if (file == NULL) {
+<i> 169</i>          printf("Loi luu file %s.\n", filename);
+<i> 170</i>          return false;
+<i> 171</i>      }
+<i> 172</i>      fprintf(file, "ma_ban_ghi,ngay_ghi_nhan,ma_co_so,ten_co_so,thanh_pho,ma_quan_ly,ten_quan_ly,ma_khach_hang,ten_khach_hang,gioi_tinh_kh,nam_sinh_kh,so_dien_thoai_kh,email_kh,goi_tap,gia_goi_vnd,trang_thai_the,ma_hlv,ten_hlv,chuyen_mon_hlv,bo_mon,thoi_luong_phut,phi_pt_vnd,danh_gia_kh\n");
+<i> 173</i>      for (Node* p = list-&gt;head; p != NULL; p = p-&gt;next) {
+<i> 174</i>          GymRecord* r = &amp;p-&gt;data;
+<i> 175</i>          fprintf(file,
+<i> 176</i>              "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s,%s,%s,%lld,%s,%s,%s,%s,%s,%d,%lld,%d\n",
+<i> 177</i>              r-&gt;ma_ban_ghi, r-&gt;ngay_ghi_nhan, r-&gt;ma_co_so, r-&gt;ten_co_so,
+<i> 178</i>              r-&gt;thanh_pho, r-&gt;ma_quan_ly, r-&gt;ten_quan_ly, r-&gt;ma_khach_hang,
+<i> 179</i>              r-&gt;ten_khach_hang, r-&gt;gioi_tinh_kh, r-&gt;nam_sinh_kh, r-&gt;so_dien_thoai_kh,
+<i> 180</i>              r-&gt;email_kh, r-&gt;goi_tap, r-&gt;gia_goi_vnd, r-&gt;trang_thai_the,
+<i> 181</i>              r-&gt;ma_hlv, r-&gt;ten_hlv, r-&gt;chuyen_mon_hlv, r-&gt;bo_mon,
+<i> 182</i>              r-&gt;thoi_luong_phut, r-&gt;phi_pt_vnd, r-&gt;danh_gia_kh
+<i> 183</i>          );
+<i> 184</i>      }
+<i> 185</i>      fclose(file);
+<i> 186</i>      return true;
+<i> 187</i>  }
+<i> 188</i>  </pre></details></article><h2>03 · Nhập, xuất và quản lý bản ghi</h2><article id="f189" class=""><small>DÒNG 189–210</small> &nbsp; <code>bool readAmount(long long* amount)</code><h3>Đọc số tiền không âm</h3><p>Đọc từng ký tự bằng getchar. ch là int để chứa cả EOF. Tính digit = ch − '0'. Kiểm tra 0…9 và value ≤ (LLONG_MAX − digit)/10 trước khi tính value × 10 + digit. Đọc hết dòng kể cả khi đã sai.</p><p><strong>Khi bảo vệ</strong> · Trả false với dòng rỗng, số âm, ký tự lạ hoặc tràn. Chỉ ghi *amount khi hợp lệ. Ví dụ 1350000 hợp lệ, 1,350,000 bị từ chối.</p><details class="src"><summary>Xem mã gốc · dòng 189–210</summary><pre><i> 189</i>  bool readAmount(long long* amount) {
+<i> 190</i>      long long value = 0;
+<i> 191</i>      int ch = getchar();
+<i> 192</i>      bool valid = (ch &gt;= '0' &amp;&amp; ch &lt;= '9');
+<i> 193</i>  
+<i> 194</i>      while (ch != '\n' &amp;&amp; ch != EOF) {
+<i> 195</i>          int digit = ch - '0';
+<i> 196</i>          if (digit &lt; 0 || digit &gt; 9 || value &gt; (LLONG_MAX - digit) / 10)
+<i> 197</i>              valid = false;
+<i> 198</i>          else if (valid)
+<i> 199</i>              value = value * 10 + digit;
+<i> 200</i>          ch = getchar();
+<i> 201</i>      }
+<i> 202</i>  
+<i> 203</i>      if (!valid) {
+<i> 204</i>          printf("So tien khong hop le. Hay nhap so nguyen khong am.\n");
+<i> 205</i>          return false;
+<i> 206</i>      }
+<i> 207</i>      *amount = value;
+<i> 208</i>      return true;
+<i> 209</i>  }
+<i> 210</i>  </pre></details></article><article id="f211" class=""><small>DÒNG 211–219</small> &nbsp; <code>void readLine(char s[], int size)</code><h3>Đọc chuỗi có khoảng trắng</h3><p>fgets lấy tối đa size − 1 byte. Nếu cuối chuỗi có ký tự xuống dòng, thay bằng ký tự kết thúc chuỗi. Nhờ đó strcmp so sánh mã đúng.</p><p><strong>Khi bảo vệ</strong> · O(L). Nếu nhập quá dài thì phần dư còn trong stdin. Hết dữ liệu thì hàm không báo trạng thái cho nơi gọi.</p><details class="src"><summary>Xem mã gốc · dòng 211–219</summary><pre><i> 211</i>  void readLine(char s[], int size) {
+<i> 212</i>      if (fgets(s, size, stdin) != NULL) {
+<i> 213</i>          int len = strlen(s);
+<i> 214</i>          if (len &gt; 0 &amp;&amp; s[len - 1] == '\n') {
+<i> 215</i>              s[len - 1] = '\0';
+<i> 216</i>          }
+<i> 217</i>      }
+<i> 218</i>  }
+<i> 219</i>  </pre></details></article><article id="f220" class=""><small>DÒNG 220–226</small> &nbsp; <code>void printCell(char* text, int width)</code><h3>Căn một ô tiếng Việt</h3><p>MultiByteToWideChar dùng CP_UTF8, độ dài đầu vào −1 và đích NULL để hỏi số đơn vị UTF-16 kể cả ký tự kết thúc. Trừ 1 rồi in khoảng trắng đến width.</p><p><strong>Khi bảo vệ</strong> · Đếm byte UTF-8 bằng strlen dễ lệch cột. Số đơn vị UTF-16 cũng chỉ gần đúng độ rộng hiển thị khi có dấu tổ hợp hoặc emoji.</p><details class="src"><summary>Xem mã gốc · dòng 220–226</summary><pre><i> 220</i>  void printCell(char* text, int width) {
+<i> 221</i>      int length = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0) - 1;
+<i> 222</i>      printf("%s", text);
+<i> 223</i>      for (int i = length; i &lt; width; i++) putchar(' ');
+<i> 224</i>      printf(" | ");
+<i> 225</i>  }
+<i> 226</i>  </pre></details></article><article id="f227" class=""><small>DÒNG 227–238</small> &nbsp; <code>void printRecordDetail(GymRecord* r)</code><h3>In một kết quả tìm kiếm</h3><p>Nếu r là NULL, in thông báo không tìm thấy và dừng. Nếu có, lấy mã, khách hàng, gói, huấn luyện viên và hai số tiền qua r-&gt;…</p><p><strong>Khi bảo vệ</strong> · O(1) với trường cố định. Dùng chung cho &amp;node-&gt;data và &amp;records[idx]. Luôn kiểm tra chỉ số hợp lệ trước khi lấy địa chỉ.</p><details class="src"><summary>Xem mã gốc · dòng 227–238</summary><pre><i> 227</i>  void printRecordDetail(GymRecord* r) {
+<i> 228</i>      if (r == NULL) {
+<i> 229</i>          printf("Khong tim thay ban ghi phu hop.\n");
+<i> 230</i>          return;
+<i> 231</i>      }
+<i> 232</i>      printf("\nMa ban ghi: %s\nKhach hang: %s - %s\n",
+<i> 233</i>             r-&gt;ma_ban_ghi, r-&gt;ma_khach_hang, r-&gt;ten_khach_hang);
+<i> 234</i>      printf("Goi tap: %s | HLV: %s\n", r-&gt;goi_tap, r-&gt;ten_hlv);
+<i> 235</i>      printf("Gia goi: %lld VND | Phi PT: %lld VND\n",
+<i> 236</i>             r-&gt;gia_goi_vnd, r-&gt;phi_pt_vnd);
+<i> 237</i>  }
+<i> 238</i>  </pre></details></article><article id="f239" class=""><small>DÒNG 239–259</small> &nbsp; <code>void showFirst10(LinkedList* list)</code><h3>Xem tối đa mười node đầu</h3><p>Danh sách rỗng thì báo và trở về. Vừa tăng i vừa đi p = p-&gt;next, dừng khi đủ mười hoặc hết node. Dùng printCell cho tên và gói.</p><p><strong>Khi bảo vệ</strong> · O(min(n,10)). Menu 1 đọc list nên sắp xếp riêng mảng sẽ không thay đổi màn hình này.</p><details class="src"><summary>Xem mã gốc · dòng 239–259</summary><pre><i> 239</i>  void showFirst10(LinkedList* list) {
+<i> 240</i>      if (list-&gt;head == NULL) {
+<i> 241</i>          printf("Danh sach rong.\n");
+<i> 242</i>          return;
+<i> 243</i>      }
+<i> 244</i>  
+<i> 245</i>      printf("\n%-8s | %-20s | %-22s | %9s | %9s\n",
+<i> 246</i>             "Ma BG", "Khach hang", "Goi tap", "Gia (VND)", "PT (VND)");
+<i> 247</i>      puts("---------+----------------------+------------------------+-----------+----------");
+<i> 248</i>  
+<i> 249</i>      Node* p = list-&gt;head;
+<i> 250</i>      for (int i = 0; i &lt; 10 &amp;&amp; p != NULL; i++) {
+<i> 251</i>          GymRecord* r = &amp;p-&gt;data;
+<i> 252</i>          printf("%-8s | ", r-&gt;ma_ban_ghi);
+<i> 253</i>          printCell(r-&gt;ten_khach_hang, 20);
+<i> 254</i>          printCell(r-&gt;goi_tap, 22);
+<i> 255</i>          printf("%9lld | %9lld\n", r-&gt;gia_goi_vnd, r-&gt;phi_pt_vnd);
+<i> 256</i>          p = p-&gt;next;
+<i> 257</i>      }
+<i> 258</i>  }
+<i> 259</i>  </pre></details></article><article id="f260" class=""><small>DÒNG 260–296</small> &nbsp; <code>void showSortedList(LinkedList* list, bool byPT, const char* algoName)</code><h3>Kiểm tra danh sách sau sort</h3><p>byPT đúng chọn phí PT, sai chọn giá gói. Duyệt toàn bộ node, phát hiện cặp giảm bằng value &lt; previous. Với hơn mười bản ghi chỉ in các vị trí sample × (size − 1) / 9, gồm cả đầu và cuối. Kiểm tra count == size.</p><p><strong>Khi bảo vệ</strong> · O(n), nằm ngoài phép đo. Mười điểm có chín khoảng. Kiểm tra thứ tự và số lượng chưa chứng minh đúng tập mã, tail hay tính ổn định.</p><details class="src"><summary>Xem mã gốc · dòng 260–296</summary><pre><i> 260</i>  void showSortedList(LinkedList* list, bool byPT, const char* algoName) {
+<i> 261</i>      if (list-&gt;head == NULL) {
+<i> 262</i>          puts("Danh sach rong.");
+<i> 263</i>          return;
+<i> 264</i>      }
+<i> 265</i>  
+<i> 266</i>      printf("\n%s (LINKED LIST) | %s tang dan\n", algoName, byPT ? "Phi PT" : "Gia goi");
+<i> 267</i>      printf("%6s | %-8s | %-20s | %14s\n", "Vi tri", "Ma BG", "Khach hang",
+<i> 268</i>             byPT ? "Phi PT (VND)" : "Gia goi (VND)");
+<i> 269</i>      puts("-------+----------+----------------------+---------------");
+<i> 270</i>  
+<i> 271</i>      size_t count = 0, sample = 0;
+<i> 272</i>      long long previous = 0;
+<i> 273</i>      for (Node* p = list-&gt;head; p != NULL; p = p-&gt;next) {
+<i> 274</i>          GymRecord* r = &amp;p-&gt;data;
+<i> 275</i>          long long value = byPT ? r-&gt;phi_pt_vnd : r-&gt;gia_goi_vnd;
+<i> 276</i>          if (count &gt; 0 &amp;&amp; value &lt; previous) {
+<i> 277</i>              printf("[LOI] Sai thu tu tai vi tri %zu va %zu.\n", count, count + 1);
+<i> 278</i>              return;
+<i> 279</i>          }
+<i> 280</i>  
+<i> 281</i>          if (list-&gt;size &lt;= 10 || count == sample * (list-&gt;size - 1) / 9) {
+<i> 282</i>              printf("%6zu | %-8s | ", count + 1, r-&gt;ma_ban_ghi);
+<i> 283</i>              printCell(r-&gt;ten_khach_hang, 20);
+<i> 284</i>              printf("%14lld\n", value);
+<i> 285</i>              sample++;
+<i> 286</i>          }
+<i> 287</i>          previous = value;
+<i> 288</i>          count++;
+<i> 289</i>      }
+<i> 290</i>  
+<i> 291</i>      if (count != list-&gt;size)
+<i> 292</i>          puts("[LOI] So ban ghi khong khop.");
+<i> 293</i>      else
+<i> 294</i>          printf("[OK] Sap xep thanh cong. Da kiem tra %zu ban ghi.\n", count);
+<i> 295</i>  }
+<i> 296</i>  </pre></details></article><article id="f297" class=""><small>DÒNG 297–328</small> &nbsp; <code>void showSortedArray(GymRecord a[], int n, bool byPT, const char* algoName)</code><h3>Kiểm tra mảng sau sort</h3><p>Duyệt a[i] từ 0 đến n − 1, chọn trường qua byPT, so với previous và in mẫu theo chín khoảng. Dùng i + 1 làm số thứ tự trên bảng.</p><p><strong>Khi bảo vệ</strong> · O(n). Khi tìm kiếm, main lại in idx bắt đầu từ 0. Vì vậy số thứ tự hiển thị trong bảng có thể hơn chỉ số mảng một đơn vị.</p><details class="src"><summary>Xem mã gốc · dòng 297–328</summary><pre><i> 297</i>  void showSortedArray(GymRecord a[], int n, bool byPT, const char* algoName) {
+<i> 298</i>      if (n == 0) {
+<i> 299</i>          puts("Danh sach rong.");
+<i> 300</i>          return;
+<i> 301</i>      }
+<i> 302</i>  
+<i> 303</i>      printf("\n%s (ARRAY) | %s tang dan\n", algoName, byPT ? "Phi PT" : "Gia goi");
+<i> 304</i>      printf("%6s | %-8s | %-20s | %14s\n", "Vi tri", "Ma BG", "Khach hang",
+<i> 305</i>             byPT ? "Phi PT (VND)" : "Gia goi (VND)");
+<i> 306</i>      puts("-------+----------+----------------------+---------------");
+<i> 307</i>  
+<i> 308</i>      int sample = 0;
+<i> 309</i>      long long previous = 0;
+<i> 310</i>      for (int i = 0; i &lt; n; i++) {
+<i> 311</i>          long long value = byPT ? a[i].phi_pt_vnd : a[i].gia_goi_vnd;
+<i> 312</i>          if (i &gt; 0 &amp;&amp; value &lt; previous) {
+<i> 313</i>              printf("[LOI] Sai thu tu tai vi tri %d va %d.\n", i, i + 1);
+<i> 314</i>              return;
+<i> 315</i>          }
+<i> 316</i>  
+<i> 317</i>          if (n &lt;= 10 || i == sample * (n - 1) / 9) {
+<i> 318</i>              printf("%6d | %-8s | ", i + 1, a[i].ma_ban_ghi);
+<i> 319</i>              printCell(a[i].ten_khach_hang, 20);
+<i> 320</i>              printf("%14lld\n", value);
+<i> 321</i>              sample++;
+<i> 322</i>          }
+<i> 323</i>          previous = value;
+<i> 324</i>      }
+<i> 325</i>  
+<i> 326</i>      printf("[OK] Sap xep thanh cong. Da kiem tra %d ban ghi.\n", n);
+<i> 327</i>  }
+<i> 328</i>  </pre></details></article><article id="f329" class=""><small>DÒNG 329–337</small> &nbsp; <code>Node* findNodeByMa(LinkedList* list, char ma[])</code><h3>Tìm node bằng mã bản ghi</h3><p>Duyệt từ head đến khi strcmp(cur-&gt;data.ma_ban_ghi, ma) == 0. Trả địa chỉ node đầu tiên khớp hoặc NULL.</p><p><strong>Khi bảo vệ</strong> · O(n) xấu nhất. So sánh chuỗi theo nội dung. Mã khách hàng có thể lặp nên nhóm dùng mã bản ghi để sửa một dòng.</p><details class="src"><summary>Xem mã gốc · dòng 329–337</summary><pre><i> 329</i>  Node* findNodeByMa(LinkedList* list, char ma[]) {
+<i> 330</i>      for (Node* cur = list-&gt;head; cur != NULL; cur = cur-&gt;next) {
+<i> 331</i>          if (strcmp(cur-&gt;data.ma_ban_ghi, ma) == 0) {
+<i> 332</i>              return cur;
+<i> 333</i>          }
+<i> 334</i>      }
+<i> 335</i>      return NULL;
+<i> 336</i>  }
+<i> 337</i>  </pre></details></article><article id="f338" class=""><small>DÒNG 338–346</small> &nbsp; <code>int findArrayByMa(GymRecord a[], int n, char ma[])</code><h3>Tìm chỉ số bằng mã bản ghi</h3><p>Duyệt a[0…n−1] và so sánh từng mã bằng strcmp. Trả i đầu tiên khớp, thất bại trả −1.</p><p><strong>Khi bảo vệ</strong> · O(n) xấu nhất. Chỉ số 0 hoàn toàn hợp lệ, không kiểm tra thành công bằng if(pos).</p><details class="src"><summary>Xem mã gốc · dòng 338–346</summary><pre><i> 338</i>  int findArrayByMa(GymRecord a[], int n, char ma[]) {
+<i> 339</i>      for (int i = 0; i &lt; n; i++) {
+<i> 340</i>          if (strcmp(a[i].ma_ban_ghi, ma) == 0) {
+<i> 341</i>              return i;
+<i> 342</i>          }
+<i> 343</i>      }
+<i> 344</i>      return -1;
+<i> 345</i>  }
+<i> 346</i>  </pre></details></article><article id="f347" class=""><small>DÒNG 347–391</small> &nbsp; <code>bool addRecord(LinkedList* list, GymRecord a[], int* n, char filename[])</code><h3>Thêm một bản ghi vào hai cấu trúc</h3><p>Kiểm tra *n và mã trùng, khởi tạo 23 trường mặc định. Người dùng nhập mã, tên, gói và hai số tiền. Nối list trước, sau đó a[*n] = r và (*n)++. Gọi saveCSV.</p><p><strong>Khi bảo vệ</strong> · O(n) do dò trùng và lưu. Ngày mặc định cố định 2026-12-30. Thành công trong RAM vẫn có thể trả true khi lưu thất bại. Main đặt cờ thứ tự mảng về 0.</p><details class="src"><summary>Xem mã gốc · dòng 347–391</summary><pre><i> 347</i>  bool addRecord(LinkedList* list, GymRecord a[], int* n, char filename[]) {
+<i> 348</i>      if (*n &gt;= MAX_RECORDS) {
+<i> 349</i>          printf("Danh sach da day (toi da %d ban ghi)!\n", MAX_RECORDS);
+<i> 350</i>          return false;
+<i> 351</i>      }
+<i> 352</i>      GymRecord r = {
+<i> 353</i>          "", "2026-12-30", "CS01", "PeakFit", "Ha Noi", "QL01", "Quan Ly",
+<i> 354</i>          "KH0000", "Khach hang", "Nam", 2000, "0900000000", "gym@email.com",
+<i> 355</i>          "Goi co ban", 0, "Dang hoat dong", "HLV00", "Tu tap", "Gym", "Gym", 60, 0, 5
+<i> 356</i>      };
+<i> 357</i>      char buf[64];
+<i> 358</i>      printf("Ma ban ghi (vd: GYM10001): ");
+<i> 359</i>      readLine(r.ma_ban_ghi, sizeof(r.ma_ban_ghi));
+<i> 360</i>      if (strlen(r.ma_ban_ghi) == 0 || findNodeByMa(list, r.ma_ban_ghi) != NULL) {
+<i> 361</i>          printf("Ma ban ghi khong hop le hoac da ton tai.\n");
+<i> 362</i>          return false;
+<i> 363</i>      }
+<i> 364</i>      printf("Ten khach hang: ");
+<i> 365</i>      readLine(buf, sizeof(buf));
+<i> 366</i>      if (strlen(buf) &gt; 0) {
+<i> 367</i>          strcpy(r.ten_khach_hang, buf);
+<i> 368</i>      }
+<i> 369</i>      printf("Goi tap: ");
+<i> 370</i>      readLine(buf, sizeof(buf));
+<i> 371</i>      if (strlen(buf) &gt; 0) {
+<i> 372</i>          strcpy(r.goi_tap, buf);
+<i> 373</i>      }
+<i> 374</i>      printf("Gia goi (VND): ");
+<i> 375</i>      if (!readAmount(&amp;r.gia_goi_vnd)) return false;
+<i> 376</i>      printf("Phi PT (VND): ");
+<i> 377</i>      if (!readAmount(&amp;r.phi_pt_vnd)) return false;
+<i> 378</i>  
+<i> 379</i>      if (!appendRecord(list, &amp;r)) {
+<i> 380</i>          printf("Khong du bo nho.\n");
+<i> 381</i>          return false;
+<i> 382</i>      }
+<i> 383</i>      a[*n] = r;
+<i> 384</i>      (*n)++;
+<i> 385</i>  
+<i> 386</i>      if (saveCSV(filename, list)) {
+<i> 387</i>          printf("Da them %s va cap nhat %s (tong: %zu).\n", r.ma_ban_ghi, filename, list-&gt;size);
+<i> 388</i>      }
+<i> 389</i>      return true;
+<i> 390</i>  }
+<i> 391</i>  </pre></details></article><article id="f392" class=""><small>DÒNG 392–430</small> &nbsp; <code>bool updateRecord(LinkedList* list, GymRecord a[], int n, char filename[])</code><h3>Cập nhật theo mã</h3><p>Tìm riêng node và pos vì hai thứ tự có thể khác nhau. Tên hoặc gói để trống thì giữ cũ. Ghi chuỗi mới vào cả hai bản, đọc hai số tiền, cập nhật chúng rồi lưu list.</p><p><strong>Khi bảo vệ</strong> · O(n). Chú ý tên và gói đổi trước khi xác thực tiền. Nếu tiền sai có thể đã đổi một phần trong RAM. n truyền theo giá trị vì số lượng không đổi.</p><details class="src"><summary>Xem mã gốc · dòng 392–430</summary><pre><i> 392</i>  bool updateRecord(LinkedList* list, GymRecord a[], int n, char filename[]) {
+<i> 393</i>      char ma[16], buf[64];
+<i> 394</i>      printf("Ma ban ghi can cap nhat: ");
+<i> 395</i>      readLine(ma, sizeof(ma));
+<i> 396</i>      Node* node = findNodeByMa(list, ma);
+<i> 397</i>      int pos = findArrayByMa(a, n, ma);
+<i> 398</i>      if (node == NULL || pos == -1) {
+<i> 399</i>          printf("Khong tim thay %s.\n", ma);
+<i> 400</i>          return false;
+<i> 401</i>      }
+<i> 402</i>      printf("Ten khach hang moi (Enter giu nguyen): ");
+<i> 403</i>      readLine(buf, sizeof(buf));
+<i> 404</i>      if (strlen(buf) &gt; 0) {
+<i> 405</i>          strcpy(node-&gt;data.ten_khach_hang, buf);
+<i> 406</i>          strcpy(a[pos].ten_khach_hang, buf);
+<i> 407</i>      }
+<i> 408</i>      printf("Goi tap moi (Enter giu nguyen): ");
+<i> 409</i>      readLine(buf, sizeof(buf));
+<i> 410</i>      if (strlen(buf) &gt; 0) {
+<i> 411</i>          strcpy(node-&gt;data.goi_tap, buf);
+<i> 412</i>          strcpy(a[pos].goi_tap, buf);
+<i> 413</i>      }
+<i> 414</i>      long long gia_moi, phi_moi;
+<i> 415</i>      printf("Gia goi moi (VND): ");
+<i> 416</i>      if (!readAmount(&amp;gia_moi)) return false;
+<i> 417</i>      printf("Phi PT moi (VND): ");
+<i> 418</i>      if (!readAmount(&amp;phi_moi)) return false;
+<i> 419</i>  
+<i> 420</i>      node-&gt;data.gia_goi_vnd = gia_moi;
+<i> 421</i>      node-&gt;data.phi_pt_vnd = phi_moi;
+<i> 422</i>      a[pos].gia_goi_vnd = gia_moi;
+<i> 423</i>      a[pos].phi_pt_vnd = phi_moi;
+<i> 424</i>  
+<i> 425</i>      if (saveCSV(filename, list)) {
+<i> 426</i>          printf("Da cap nhat %s va luu vao %s.\n", ma, filename);
+<i> 427</i>      }
+<i> 428</i>      return true;
+<i> 429</i>  }
+<i> 430</i>  </pre></details></article><article id="f431" class=""><small>DÒNG 431–472</small> &nbsp; <code>bool deleteRecord(LinkedList* list, GymRecord a[], int* n, char filename[])</code><h3>Xóa theo mã, xử lý cả bốn vị trí</h3><p>Dùng prev và cur để tìm node, đồng thời tìm pos của mảng. Node duy nhất thì xóa cả head và tail. Xóa đầu thì tiến head. Xóa giữa hoặc cuối thì nối prev-&gt;next qua cur và sửa tail nếu cần. Free cur, giảm size, dịch mảng sang trái, giảm *n và lưu.</p><p><strong>Khi bảo vệ</strong> · O(n). Xóa giữ nguyên thứ tự tương đối của phần còn lại nên không cần hủy arraySortedBy. Không đọc cur sau free.</p><details class="src"><summary>Xem mã gốc · dòng 431–472</summary><pre><i> 431</i>  bool deleteRecord(LinkedList* list, GymRecord a[], int* n, char filename[]) {
+<i> 432</i>      char ma[16];
+<i> 433</i>      printf("Ma ban ghi can xoa: ");
+<i> 434</i>      readLine(ma, sizeof(ma));
+<i> 435</i>  
+<i> 436</i>      Node* prev = NULL;
+<i> 437</i>      Node* cur = list-&gt;head;
+<i> 438</i>      while (cur != NULL &amp;&amp; strcmp(cur-&gt;data.ma_ban_ghi, ma) != 0) {
+<i> 439</i>          prev = cur;
+<i> 440</i>          cur = cur-&gt;next;
+<i> 441</i>      }
+<i> 442</i>      int pos = findArrayByMa(a, *n, ma);
+<i> 443</i>      if (cur == NULL || pos == -1) {
+<i> 444</i>          printf("Khong tim thay %s.\n", ma);
+<i> 445</i>          return false;
+<i> 446</i>      }
+<i> 447</i>  
+<i> 448</i>      if (list-&gt;head == cur &amp;&amp; cur-&gt;next == NULL) {
+<i> 449</i>          list-&gt;head = NULL;
+<i> 450</i>          list-&gt;tail = NULL;
+<i> 451</i>      } else if (cur == list-&gt;head) {
+<i> 452</i>          list-&gt;head = cur-&gt;next;
+<i> 453</i>      } else {
+<i> 454</i>          prev-&gt;next = cur-&gt;next;
+<i> 455</i>          if (cur == list-&gt;tail) {
+<i> 456</i>              list-&gt;tail = prev;
+<i> 457</i>          }
+<i> 458</i>      }
+<i> 459</i>      free(cur);
+<i> 460</i>      list-&gt;size--;
+<i> 461</i>  
+<i> 462</i>      for (int k = pos; k &lt; *n - 1; k++) {
+<i> 463</i>          a[k] = a[k + 1];
+<i> 464</i>      }
+<i> 465</i>      (*n)--;
+<i> 466</i>  
+<i> 467</i>      if (saveCSV(filename, list)) {
+<i> 468</i>          printf("Da xoa %s va cap nhat %s (con lai: %zu).\n", ma, filename, list-&gt;size);
+<i> 469</i>      }
+<i> 470</i>      return true;
+<i> 471</i>  }
+<i> 472</i>  </pre></details></article><h2 id="focus">04 · Vẽ tay phần em phụ trách</h2>
+<h3>Chèn một node mà không mất phần còn lại</h3>
+<p>Giả sử các khóa tính bằng nghìn đồng. Trong mỗi bước, đọc hàng “chưa xử lý”, giữ địa chỉ kế tiếp, rồi tìm vị trí trong “đã sắp”. Chữ cái giúp nhận ra hai node cùng giá.</p>
+<aside><button id="back">← Lùi</button> <button id="next" class="go">Bước tiếp →</button><p id="stage" aria-live="polite"></p><pre id="chain"></pre></aside>
+<p><b>Ba điều phải giữ.</b> Trước mỗi lượt, sorted đã tăng không giảm. Mọi node cũ thuộc đúng một trong hai phần. Node đầu chưa xử lý luôn có thể tìm được qua current hoặc next đã lưu. Mỗi lượt phần chưa xử lý giảm đúng một node, nên thuật toán kết thúc.</p>
+<p><b>Bẫy ổn định.</b> Với 1A → 2B → 2C, khi chèn C, temp dừng ở A vì 2 &lt; 2 là sai. Kết quả 1A → 2C → 2B đã được tái hiện khi chạy thử. Muốn ổn định theo thứ tự trước lượt sort, giữ dấu &lt; khi chèn đầu và đi qua cả phần tử bằng nhau bằng ≤ ở vòng trong. Đây là đề xuất khi được hỏi, mã gốc vẫn giữ nguyên.</p>
+<h3>Tìm 600 trong tám node đã sắp</h3>
+<pre>Vị trí       0    1    2    3    4    5    6    7
+Khóa       100  200  300  400  500  600  700  800</pre>
+<table><tr><th>Lượt</th><th>left, n, half</th><th>Đọc mid và thu hẹp</th></tr>
+<tr><td>1</td><td>100, 8, 4</td><td>Đi 4 bước tới 500. Giữ bên phải từ 600 với n = 8 − 4 − 1 = 3.</td></tr>
+<tr><td>2</td><td>600, 3, 1</td><td>Đi 1 bước tới 700. Giữ bên trái. left vẫn ở 600, n = 1.</td></tr>
+<tr><td>3</td><td>600, 1, 0</td><td>mid trùng left, trả địa chỉ node 600. Nếu khóa là 650 thì bỏ 600, n về 0 và trả NULL.</td></tr></table>
+<p><b>Điểm cần nói chính xác.</b> n đếm số ứng viên, không phải chỉ số cuối. Tìm nửa trái giữ half node. Tìm nửa phải loại half node và cả mid. Với n chẵn, list chọn phần tử giữa bên phải, còn mảng dùng (n−1)/2 nên chọn giữa bên trái khi bắt đầu. Hai kết quả có thể khác mã dù đều đúng giá.</p>
+<p>Mỗi lượt chỉ còn tối đa một nửa số ứng viên. Số lượt so sánh khóa là O(log n). Riêng việc đi đến giữa tốn tổng không quá n/2 + n/4 + … &lt; n lần đi theo next trong các vòng for. Lần đầu đã cần ⌊n/2⌋ bước. Vì vậy thời gian Θ(n), bộ nhớ phụ O(1). Nếu tính cả bước Insertion Sort trước truy vấn đầu tiên thì trường hợp xấu có thể là Θ(n²).</p><h2>05 · Các thuật toán trên hai cấu trúc</h2><article id="f473" class=""><small>DÒNG 473–478</small> &nbsp; <code>void Swap(GymRecord* a, GymRecord* b)</code><h3>Đổi toàn bộ hai bản ghi</h3><p>Nhận hai địa chỉ GymRecord, cất *a vào temp, gán *a = *b rồi *b = temp. Quick Sort đổi nội dung node, Selection Sort đổi nội dung ô mảng.</p><p><strong>Khi bảo vệ</strong> · O(1) theo n vì cấu trúc có kích thước cố định. Chi phí thực tế đáng kể khi bản ghi lớn. Không thay đổi con trỏ next.</p><details class="src"><summary>Xem mã gốc · dòng 473–478</summary><pre><i> 473</i>  void Swap(GymRecord* a, GymRecord* b) {
+<i> 474</i>      GymRecord temp = *a;
+<i> 475</i>      *a = *b;
+<i> 476</i>      *b = temp;
+<i> 477</i>  }
+<i> 478</i>  </pre></details></article><article id="f479" class="focus"><small>DÒNG 479–503</small> &nbsp; <code>void InsertionSort_phi_pt_vnd(LinkedList* list)</code><h3>Insertion Sort theo phí PT</h3><p>Khởi đầu sorted = NULL và current = head. Giữ next cũ rồi chèn current vào đầu nếu rỗng hoặc phí nhỏ hơn đầu. Nếu không, đi tới vị trí ngay trước node kế có phí ≥ phí đang chèn. Đổi hai liên kết, sửa tail khi vừa chèn cuối rồi tiếp tục bằng next cũ.</p><p><strong>Khi bảo vệ</strong> · Gọi ở 5 và 9. O(1) phụ. Tốt nhất Θ(n), xấu nhất Θ(n²). Với 5.359 phí bằng 0 trong file mẫu, trường hợp bằng nhau rất quan trọng.</p><details class="src"><summary>Xem mã gốc · dòng 479–503</summary><pre><i> 479</i>  void InsertionSort_phi_pt_vnd(LinkedList* list) {
+<i> 480</i>      Node* sorted = NULL;
+<i> 481</i>      Node* current = list-&gt;head;
+<i> 482</i>  
+<i> 483</i>      while (current != NULL) {
+<i> 484</i>          Node* next = current-&gt;next;
+<i> 485</i>          if (sorted == NULL || current-&gt;data.phi_pt_vnd &lt; sorted-&gt;data.phi_pt_vnd) {
+<i> 486</i>              current-&gt;next = sorted;
+<i> 487</i>              sorted = current;
+<i> 488</i>          } else {
+<i> 489</i>              Node* temp = sorted;
+<i> 490</i>              while (temp-&gt;next != NULL &amp;&amp; temp-&gt;next-&gt;data.phi_pt_vnd &lt; current-&gt;data.phi_pt_vnd) {
+<i> 491</i>                  temp = temp-&gt;next;
+<i> 492</i>              }
+<i> 493</i>              current-&gt;next = temp-&gt;next;
+<i> 494</i>              temp-&gt;next = current;
+<i> 495</i>          }
+<i> 496</i>          if (current-&gt;next == NULL) {
+<i> 497</i>              list-&gt;tail = current;
+<i> 498</i>          }
+<i> 499</i>          current = next;
+<i> 500</i>      }
+<i> 501</i>      list-&gt;head = sorted;
+<i> 502</i>  }
+<i> 503</i>  </pre></details></article><article id="f504" class="focus"><small>DÒNG 504–528</small> &nbsp; <code>void InsertionSort_gia_goi_vnd(LinkedList* list)</code><h3>Insertion Sort theo giá gói</h3><p>So sánh gia_goi_vnd. temp là node đứng trước chỗ chèn. Gán current-&gt;next = temp-&gt;next trước khi gán temp-&gt;next = current. Cuối vòng ngoài head mới là sorted. size không đổi vì vẫn là các node cũ.</p><p><strong>Khi bảo vệ</strong> · Gọi ở 6 và 10. Cùng độ phức tạp với bản phí. Dấu &lt; ở vòng trong cho phép chèn bản ghi mới trước một bản ghi bằng khóa, nên cả hai bản có thể mất ổn định.</p><details class="src"><summary>Xem mã gốc · dòng 504–528</summary><pre><i> 504</i>  void InsertionSort_gia_goi_vnd(LinkedList* list) {
+<i> 505</i>      Node* sorted = NULL;
+<i> 506</i>      Node* current = list-&gt;head;
+<i> 507</i>  
+<i> 508</i>      while (current != NULL) {
+<i> 509</i>          Node* next = current-&gt;next;
+<i> 510</i>          if (sorted == NULL || current-&gt;data.gia_goi_vnd &lt; sorted-&gt;data.gia_goi_vnd) {
+<i> 511</i>              current-&gt;next = sorted;
+<i> 512</i>              sorted = current;
+<i> 513</i>          } else {
+<i> 514</i>              Node* temp = sorted;
+<i> 515</i>              while (temp-&gt;next != NULL &amp;&amp; temp-&gt;next-&gt;data.gia_goi_vnd &lt; current-&gt;data.gia_goi_vnd) {
+<i> 516</i>                  temp = temp-&gt;next;
+<i> 517</i>              }
+<i> 518</i>              current-&gt;next = temp-&gt;next;
+<i> 519</i>              temp-&gt;next = current;
+<i> 520</i>          }
+<i> 521</i>          if (current-&gt;next == NULL) {
+<i> 522</i>              list-&gt;tail = current;
+<i> 523</i>          }
+<i> 524</i>          current = next;
+<i> 525</i>      }
+<i> 526</i>      list-&gt;head = sorted;
+<i> 527</i>  }
+<i> 528</i>  </pre></details></article><article id="f529" class=""><small>DÒNG 529–544</small> &nbsp; <code>static Node* partition_gia_goi_vnd(Node* start, Node* end)</code><h3>Phân hoạch Quick Sort theo giá gói</h3><p>Chốt pivot là giá của end. Duyệt cur đến trước end. i đánh dấu cuối vùng ≤ pivot. Mỗi lần gặp giá hợp lệ, tiến i rồi Swap hai data. Đưa chốt tới ô sau i hoặc start nếu i còn NULL.</p><p><strong>Khi bảo vệ</strong> · Θ(m) với m node trong đoạn. Trả Node* nơi pivot đã đứng đúng vị trí. Phần trái ≤ pivot và phải &gt; pivot.</p><details class="src"><summary>Xem mã gốc · dòng 529–544</summary><pre><i> 529</i>  static Node* partition_gia_goi_vnd(Node* start, Node* end) {
+<i> 530</i>      long long pivot = end-&gt;data.gia_goi_vnd;
+<i> 531</i>      Node* i = NULL;
+<i> 532</i>  
+<i> 533</i>      for (Node* cur = start; cur != end; cur = cur-&gt;next) {
+<i> 534</i>          if (cur-&gt;data.gia_goi_vnd &lt;= pivot) {
+<i> 535</i>              i = (i == NULL) ? start : i-&gt;next;
+<i> 536</i>              Swap(&amp;i-&gt;data, &amp;cur-&gt;data);
+<i> 537</i>          }
+<i> 538</i>      }
+<i> 539</i>  
+<i> 540</i>      Node* pivotPos = (i == NULL) ? start : i-&gt;next;
+<i> 541</i>      Swap(&amp;pivotPos-&gt;data, &amp;end-&gt;data);
+<i> 542</i>      return pivotPos;
+<i> 543</i>  }
+<i> 544</i>  </pre></details></article><article id="f545" class=""><small>DÒNG 545–562</small> &nbsp; <code>static void quickSortRec_gia_goi_vnd(Node* start, Node* end)</code><h3>Đệ quy Quick Sort theo giá gói</h3><p>Dừng khi đoạn rỗng hoặc một node. Sau phân hoạch, nếu pivot khác start, tìm before bằng cách duyệt từ start đến node ngay trước pivot. Gọi đệ quy hai đoạn không chứa pivot.</p><p><strong>Khi bảo vệ</strong> · Tốn thêm lượt tìm before vì danh sách đơn. Đoạn phải chỉ hợp lệ khi pivot khác end, kể cả khi end còn nối sang đoạn ngoài.</p><details class="src"><summary>Xem mã gốc · dòng 545–562</summary><pre><i> 545</i>  static void quickSortRec_gia_goi_vnd(Node* start, Node* end) {
+<i> 546</i>      if (!start || !end || start == end) return;
+<i> 547</i>  
+<i> 548</i>      Node* pivot = partition_gia_goi_vnd(start, end);
+<i> 549</i>  
+<i> 550</i>      if (pivot != start) {
+<i> 551</i>          Node* before = start;
+<i> 552</i>          while (before &amp;&amp; before-&gt;next != pivot) {
+<i> 553</i>              before = before-&gt;next;
+<i> 554</i>          }
+<i> 555</i>          quickSortRec_gia_goi_vnd(start, before);
+<i> 556</i>      }
+<i> 557</i>  
+<i> 558</i>      if (pivot-&gt;next &amp;&amp; pivot != end) {
+<i> 559</i>          quickSortRec_gia_goi_vnd(pivot-&gt;next, end);
+<i> 560</i>      }
+<i> 561</i>  }
+<i> 562</i>  </pre></details></article><article id="f563" class=""><small>DÒNG 563–574</small> &nbsp; <code>void QuickSort_gia_goi_vnd(LinkedList* list)</code><h3>Khởi chạy Quick Sort theo giá gói</h3><p>Chặn list không hợp lệ hoặc ít hơn hai node. Gọi đệ quy từ head đến tail, sau đó duyệt lại để đặt tail.</p><p><strong>Khi bảo vệ</strong> · Menu 8. Lượt cuối O(n) là dư nếu tail ban đầu đúng vì Swap chỉ đổi data. Trung bình O(n log n) khi phân hoạch tốt, xấu nhất Θ(n²).</p><details class="src"><summary>Xem mã gốc · dòng 563–574</summary><pre><i> 563</i>  void QuickSort_gia_goi_vnd(LinkedList* list) {
+<i> 564</i>      if (!list || list-&gt;size &lt; 2 || !list-&gt;head) return;
+<i> 565</i>  
+<i> 566</i>      quickSortRec_gia_goi_vnd(list-&gt;head, list-&gt;tail);
+<i> 567</i>  
+<i> 568</i>      Node* cur = list-&gt;head;
+<i> 569</i>      while (cur-&gt;next) {
+<i> 570</i>          cur = cur-&gt;next;
+<i> 571</i>      }
+<i> 572</i>      list-&gt;tail = cur;
+<i> 573</i>  }
+<i> 574</i>  </pre></details></article><article id="f575" class=""><small>DÒNG 575–590</small> &nbsp; <code>static Node* partition_phi_pt_vnd(Node* start, Node* end)</code><h3>Phân hoạch theo phí PT</h3><p>Lấy phi_pt_vnd của node cuối làm chốt. Gom mọi phí ≤ chốt về phía trái bằng Swap, cuối cùng đặt chốt sau biên i và trả địa chỉ đó.</p><p><strong>Khi bảo vệ</strong> · Θ(m). Nếu tất cả phí bằng nhau, chốt luôn về cuối vì dùng ≤. Đoạn con chỉ ngắn đi một node.</p><details class="src"><summary>Xem mã gốc · dòng 575–590</summary><pre><i> 575</i>  static Node* partition_phi_pt_vnd(Node* start, Node* end) {
+<i> 576</i>      long long pivot = end-&gt;data.phi_pt_vnd;
+<i> 577</i>      Node* i = NULL;
+<i> 578</i>  
+<i> 579</i>      for (Node* cur = start; cur != end; cur = cur-&gt;next) {
+<i> 580</i>          if (cur-&gt;data.phi_pt_vnd &lt;= pivot) {
+<i> 581</i>              i = (i == NULL) ? start : i-&gt;next;
+<i> 582</i>              Swap(&amp;i-&gt;data, &amp;cur-&gt;data);
+<i> 583</i>          }
+<i> 584</i>      }
+<i> 585</i>  
+<i> 586</i>      Node* pivotPos = (i == NULL) ? start : i-&gt;next;
+<i> 587</i>      Swap(&amp;pivotPos-&gt;data, &amp;end-&gt;data);
+<i> 588</i>      return pivotPos;
+<i> 589</i>  }
+<i> 590</i>  </pre></details></article><article id="f591" class=""><small>DÒNG 591–608</small> &nbsp; <code>static void quickSortRec_phi_pt_vnd(Node* start, Node* end)</code><h3>Đệ quy Quick Sort theo phí PT</h3><p>Tìm pivot, truy ngược về mặt logic bằng cách duyệt tiến tìm before. Hai lời gọi xử lý [start,before] và [pivot-&gt;next,end].</p><p><strong>Khi bảo vệ</strong> · Độ sâu thường O(log n) khi chia cân đối, có thể O(n) khi lệch. Rủi ro tốn stack khi nhiều phí trùng.</p><details class="src"><summary>Xem mã gốc · dòng 591–608</summary><pre><i> 591</i>  static void quickSortRec_phi_pt_vnd(Node* start, Node* end) {
+<i> 592</i>      if (!start || !end || start == end) return;
+<i> 593</i>  
+<i> 594</i>      Node* pivot = partition_phi_pt_vnd(start, end);
+<i> 595</i>  
+<i> 596</i>      if (pivot != start) {
+<i> 597</i>          Node* before = start;
+<i> 598</i>          while (before &amp;&amp; before-&gt;next != pivot) {
+<i> 599</i>              before = before-&gt;next;
+<i> 600</i>          }
+<i> 601</i>          quickSortRec_phi_pt_vnd(start, before);
+<i> 602</i>      }
+<i> 603</i>  
+<i> 604</i>      if (pivot-&gt;next &amp;&amp; pivot != end) {
+<i> 605</i>          quickSortRec_phi_pt_vnd(pivot-&gt;next, end);
+<i> 606</i>      }
+<i> 607</i>  }
+<i> 608</i>  </pre></details></article><article id="f609" class=""><small>DÒNG 609–620</small> &nbsp; <code>void QuickSort_phi_pt_vnd(LinkedList* list)</code><h3>Khởi chạy Quick Sort theo phí PT</h3><p>Kiểm tra điều kiện dừng, truyền đoạn toàn list cho quickSortRec_phi_pt_vnd rồi đi tới node cuối để đặt tail.</p><p><strong>Khi bảo vệ</strong> · Menu 7. Dữ liệu có nhiều số 0 khiến lựa chọn chốt cuối và phân hoạch hai phía dễ mất cân đối. Không đảm bảo ổn định.</p><details class="src"><summary>Xem mã gốc · dòng 609–620</summary><pre><i> 609</i>  void QuickSort_phi_pt_vnd(LinkedList* list) {
+<i> 610</i>      if (!list || list-&gt;size &lt; 2 || !list-&gt;head) return;
+<i> 611</i>  
+<i> 612</i>      quickSortRec_phi_pt_vnd(list-&gt;head, list-&gt;tail);
+<i> 613</i>  
+<i> 614</i>      Node* cur = list-&gt;head;
+<i> 615</i>      while (cur-&gt;next) {
+<i> 616</i>          cur = cur-&gt;next;
+<i> 617</i>      }
+<i> 618</i>      list-&gt;tail = cur;
+<i> 619</i>  }
+<i> 620</i>  </pre></details></article><article id="f621" class="focus"><small>DÒNG 621–642</small> &nbsp; <code>Node* BSearch_gia_goi_vnd_List(LinkedList* list, long long gia_goi)</code><h3>Binary Search giá gói trên list</h3><p>Điều kiện đầu vào là giá gói tăng không giảm. left trỏ node đầu đoạn còn xét, n là độ dài đoạn. Từ left đi half = n / 2 bước. Bằng thì trả mid. Giá giữa nhỏ hơn khóa thì loại half + 1 node đầu. Lớn hơn thì giữ half node trái.</p><p><strong>Khi bảo vệ</strong> · Menu 10. Trả NULL khi n về 0. Không trả tất cả bản ghi cùng giá. O(log n) lần so sánh khóa nhưng Θ(n) thời gian đi qua các liên kết cho n lớn.</p><details class="src"><summary>Xem mã gốc · dòng 621–642</summary><pre><i> 621</i>  Node* BSearch_gia_goi_vnd_List(LinkedList* list, long long gia_goi) {
+<i> 622</i>      Node* left = list-&gt;head;
+<i> 623</i>      size_t n = list-&gt;size;
+<i> 624</i>  
+<i> 625</i>      while (n &gt; 0) {
+<i> 626</i>          size_t half = n / 2;
+<i> 627</i>          Node* mid = left;
+<i> 628</i>          for (size_t i = 0; i &lt; half; i++) {
+<i> 629</i>              mid = mid-&gt;next;
+<i> 630</i>          }
+<i> 631</i>          if (mid-&gt;data.gia_goi_vnd == gia_goi) {
+<i> 632</i>              return mid;
+<i> 633</i>          } else if (mid-&gt;data.gia_goi_vnd &lt; gia_goi) {
+<i> 634</i>              left = mid-&gt;next;
+<i> 635</i>              n = n - half - 1;
+<i> 636</i>          } else {
+<i> 637</i>              n = half;
+<i> 638</i>          }
+<i> 639</i>      }
+<i> 640</i>      return NULL;
+<i> 641</i>  }
+<i> 642</i>  </pre></details></article><article id="f643" class="focus"><small>DÒNG 643–664</small> &nbsp; <code>Node* BSearch_phi_pt_vnd_List(LinkedList* list, long long phi_pt)</code><h3>Binary Search phí PT trên list</h3><p>Menu 9 gọi InsertionSort_phi_pt_vnd trước khi đo. Khi phí giữa nhỏ hơn mục tiêu, đặt left = mid-&gt;next và n = n − half − 1. Khi lớn hơn, chỉ đặt n = half, giữ left.</p><p><strong>Khi bảo vệ</strong> · Biến n cục bộ thay đổi, list-&gt;size giữ nguyên. Nếu phí 0 lặp nhiều lần, node khớp giữa đoạn có thể khác node đầu mà Linear Search trả về.</p><details class="src"><summary>Xem mã gốc · dòng 643–664</summary><pre><i> 643</i>  Node* BSearch_phi_pt_vnd_List(LinkedList* list, long long phi_pt) {
+<i> 644</i>      Node* left = list-&gt;head;
+<i> 645</i>      size_t n = list-&gt;size;
+<i> 646</i>  
+<i> 647</i>      while (n &gt; 0) {
+<i> 648</i>          size_t half = n / 2;
+<i> 649</i>          Node* mid = left;
+<i> 650</i>          for (size_t i = 0; i &lt; half; i++) {
+<i> 651</i>              mid = mid-&gt;next;
+<i> 652</i>          }
+<i> 653</i>          if (mid-&gt;data.phi_pt_vnd == phi_pt) {
+<i> 654</i>              return mid;
+<i> 655</i>          } else if (mid-&gt;data.phi_pt_vnd &lt; phi_pt) {
+<i> 656</i>              left = mid-&gt;next;
+<i> 657</i>              n = n - half - 1;
+<i> 658</i>          } else {
+<i> 659</i>              n = half;
+<i> 660</i>          }
+<i> 661</i>      }
+<i> 662</i>      return NULL;
+<i> 663</i>  }
+<i> 664</i>  </pre></details></article><article id="f665" class=""><small>DÒNG 665–673</small> &nbsp; <code>Node* LinearSearch_gia_goi_vnd_List(LinkedList* list, long long gia_goi)</code><h3>Linear Search giá gói trên list</h3><p>Từ head, lần lượt so gia_goi_vnd với gia_goi, dừng tại kết quả đầu hoặc NULL. Không đòi hỏi thứ tự đầu vào.</p><p><strong>Khi bảo vệ</strong> · Menu 12. Tốt nhất O(1), xấu nhất O(n). Thứ tự do các lệnh trước đó tạo ra ảnh hưởng thời gian.</p><details class="src"><summary>Xem mã gốc · dòng 665–673</summary><pre><i> 665</i>  Node* LinearSearch_gia_goi_vnd_List(LinkedList* list, long long gia_goi) {
+<i> 666</i>      for (Node* cur = list-&gt;head; cur != NULL; cur = cur-&gt;next) {
+<i> 667</i>          if (cur-&gt;data.gia_goi_vnd == gia_goi) {
+<i> 668</i>              return cur;
+<i> 669</i>          }
+<i> 670</i>      }
+<i> 671</i>      return NULL;
+<i> 672</i>  }
+<i> 673</i>  </pre></details></article><article id="f674" class=""><small>DÒNG 674–682</small> &nbsp; <code>Node* LinearSearch_phi_pt_vnd_List(LinkedList* list, long long phi_pt)</code><h3>Linear Search phí PT trên list</h3><p>Đi theo next và trả ngay cur có phí đúng. Hết danh sách thì NULL.</p><p><strong>Khi bảo vệ</strong> · Menu 11. Nếu cần liệt kê toàn bộ khách có phí 0, phải tiếp tục duyệt sau lần khớp đầu tiên.</p><details class="src"><summary>Xem mã gốc · dòng 674–682</summary><pre><i> 674</i>  Node* LinearSearch_phi_pt_vnd_List(LinkedList* list, long long phi_pt) {
+<i> 675</i>      for (Node* cur = list-&gt;head; cur != NULL; cur = cur-&gt;next) {
+<i> 676</i>          if (cur-&gt;data.phi_pt_vnd == phi_pt) {
+<i> 677</i>              return cur;
+<i> 678</i>          }
+<i> 679</i>      }
+<i> 680</i>      return NULL;
+<i> 681</i>  }
+<i> 682</i>  </pre></details></article><article id="f683" class=""><small>DÒNG 683–697</small> &nbsp; <code>void SelectionSort_phi_pt_vnd_Arr(GymRecord a[], int N)</code><h3>Selection Sort theo phí trên mảng</h3><p>Với mỗi i, đặt m = i. Duyệt j từ i + 1 đến cuối, nhớ vị trí có phí nhỏ nhất. Nếu m khác i, đổi a[i] và a[m]. Sau lượt i, tiền tố đến i đã đúng.</p><p><strong>Khi bảo vệ</strong> · Menu 13, chuẩn bị cho 17. Luôn n(n−1)/2 so sánh, tối đa n−1 lần đổi, O(1) phụ.</p><details class="src"><summary>Xem mã gốc · dòng 683–697</summary><pre><i> 683</i>  void SelectionSort_phi_pt_vnd_Arr(GymRecord a[], int N) {
+<i> 684</i>      int i, j, m;
+<i> 685</i>      for (i = 0; i &lt; N - 1; i++) {
+<i> 686</i>          m = i;
+<i> 687</i>          for (j = i + 1; j &lt; N; j++) {
+<i> 688</i>              if (a[j].phi_pt_vnd &lt; a[m].phi_pt_vnd) {
+<i> 689</i>                  m = j;
+<i> 690</i>              }
+<i> 691</i>          }
+<i> 692</i>          if (m != i) {
+<i> 693</i>              Swap(&amp;a[i], &amp;a[m]);
+<i> 694</i>          }
+<i> 695</i>      }
+<i> 696</i>  }
+<i> 697</i>  </pre></details></article><article id="f698" class=""><small>DÒNG 698–712</small> &nbsp; <code>void SelectionSort_gia_goi_vnd_Arr(GymRecord a[], int N)</code><h3>Selection Sort theo giá gói trên mảng</h3><p>Chọn giá nhỏ nhất trong phần chưa sắp rồi Swap toàn bộ GymRecord vào vị trí i. Thứ tự riêng của list không đổi.</p><p><strong>Khi bảo vệ</strong> · Menu 14, chuẩn bị cho 18. O(n²) cả khi đã tăng. Ví dụ 2A, 2B, 1 đổi thành 1, 2B, 2A nên mất ổn định.</p><details class="src"><summary>Xem mã gốc · dòng 698–712</summary><pre><i> 698</i>  void SelectionSort_gia_goi_vnd_Arr(GymRecord a[], int N) {
+<i> 699</i>      int i, j, m;
+<i> 700</i>      for (i = 0; i &lt; N - 1; i++) {
+<i> 701</i>          m = i;
+<i> 702</i>          for (j = i + 1; j &lt; N; j++) {
+<i> 703</i>              if (a[j].gia_goi_vnd &lt; a[m].gia_goi_vnd) {
+<i> 704</i>                  m = j;
+<i> 705</i>              }
+<i> 706</i>          }
+<i> 707</i>          if (m != i) {
+<i> 708</i>              Swap(&amp;a[i], &amp;a[m]);
+<i> 709</i>          }
+<i> 710</i>      }
+<i> 711</i>  }
+<i> 712</i>  </pre></details></article><article id="f713" class=""><small>DÒNG 713–726</small> &nbsp; <code>int BSearch_phi_pt_vnd_Arr(GymRecord a[], long long K, int b, int e)</code><h3>Tìm nhị phân phí trên đoạn mảng</h3><p>b và e đều thuộc đoạn tìm. Tính m = b + (e − b)/2 để tránh cộng hai chỉ số lớn. Nếu K nhỏ hơn giá trị giữa, hạ e = m − 1. Nếu lớn hơn, tăng b = m + 1.</p><p><strong>Khi bảo vệ</strong> · Trả m hoặc −1 khi b &gt; e. O(log n) xấu nhất, O(1) phụ. Mảng phải tăng theo phí.</p><details class="src"><summary>Xem mã gốc · dòng 713–726</summary><pre><i> 713</i>  int BSearch_phi_pt_vnd_Arr(GymRecord a[], long long K, int b, int e) {
+<i> 714</i>      while (b &lt;= e) {
+<i> 715</i>          int m = b + (e - b) / 2;
+<i> 716</i>          if (K == a[m].phi_pt_vnd) {
+<i> 717</i>              return m;
+<i> 718</i>          } else if (K &lt; a[m].phi_pt_vnd) {
+<i> 719</i>              e = m - 1;
+<i> 720</i>          } else {
+<i> 721</i>              b = m + 1;
+<i> 722</i>          }
+<i> 723</i>      }
+<i> 724</i>      return -1;
+<i> 725</i>  }
+<i> 726</i>  </pre></details></article><article id="f727" class=""><small>DÒNG 727–730</small> &nbsp; <code>int BinarySearch_phi_pt_vnd_Arr(GymRecord a[], int N, long long K)</code><h3>Gọi tìm phí trên toàn mảng</h3><p>Nhận a, N, K rồi gọi BSearch_phi_pt_vnd_Arr(a,K,0,N−1). N = 0 tạo đoạn [0,−1] nên vòng tìm không chạy.</p><p><strong>Khi bảo vệ</strong> · Menu 17. Hàm bọc giúp nơi gọi không tính lại hai biên. Chính hàm này không sắp xếp.</p><details class="src"><summary>Xem mã gốc · dòng 727–730</summary><pre><i> 727</i>  int BinarySearch_phi_pt_vnd_Arr(GymRecord a[], int N, long long K) {
+<i> 728</i>      return BSearch_phi_pt_vnd_Arr(a, K, 0, N - 1);
+<i> 729</i>  }
+<i> 730</i>  </pre></details></article><article id="f731" class=""><small>DÒNG 731–744</small> &nbsp; <code>int BSearch_gia_goi_vnd_Arr(GymRecord a[], long long K, int b, int e)</code><h3>Tìm nhị phân giá trên đoạn mảng</h3><p>Đọc a[m].gia_goi_vnd trực tiếp, giữ một nửa của [b,e] sau mỗi so sánh. Trả chỉ số khi bằng khóa.</p><p><strong>Khi bảo vệ</strong> · O(log n) xấu nhất. Khi có nhiều giá trùng, kết quả hợp lệ không nhất thiết là chỉ số đầu.</p><details class="src"><summary>Xem mã gốc · dòng 731–744</summary><pre><i> 731</i>  int BSearch_gia_goi_vnd_Arr(GymRecord a[], long long K, int b, int e) {
+<i> 732</i>      while (b &lt;= e) {
+<i> 733</i>          int m = b + (e - b) / 2;
+<i> 734</i>          if (K == a[m].gia_goi_vnd) {
+<i> 735</i>              return m;
+<i> 736</i>          } else if (K &lt; a[m].gia_goi_vnd) {
+<i> 737</i>              e = m - 1;
+<i> 738</i>          } else {
+<i> 739</i>              b = m + 1;
+<i> 740</i>          }
+<i> 741</i>      }
+<i> 742</i>      return -1;
+<i> 743</i>  }
+<i> 744</i>  </pre></details></article><article id="f745" class=""><small>DÒNG 745–749</small> &nbsp; <code>int BinarySearch_gia_goi_vnd_Arr(GymRecord a[], int N, long long K)</code><h3>Gọi tìm giá trên toàn mảng</h3><p>Truyền khóa K và hai chỉ số 0, N − 1 cho hàm tìm giá theo đoạn. Trả nguyên kết quả.</p><p><strong>Khi bảo vệ</strong> · Menu 18. Có thể dùng lại thứ tự do menu 14 hoặc 16 đã thiết lập.</p><details class="src"><summary>Xem mã gốc · dòng 745–749</summary><pre><i> 745</i>  int BinarySearch_gia_goi_vnd_Arr(GymRecord a[], int N, long long K) {
+<i> 746</i>      return BSearch_gia_goi_vnd_Arr(a, K, 0, N - 1);
+<i> 747</i>  }
+<i> 748</i>  
+<i> 749</i>  </pre></details></article><article id="f750" class=""><small>DÒNG 750–787</small> &nbsp; <code>void merge_phi_pt_vnd(GymRecord arr[], int left, int mid, int right)</code><h3>Trộn hai đoạn theo phí PT</h3><p>Hai nửa [left,mid] và [mid+1,right] có n1 = mid − left + 1, n2 = right − mid. Sao chép sang L, R. i và j đọc hai nửa, k ghi lại. Ưu tiên L khi bằng nhau, chép nốt phần dư rồi free.</p><p><strong>Khi bảo vệ</strong> · Θ(m) thời gian và bộ nhớ cho m phần tử. Khi malloc lỗi, giải phóng rồi return mà không báo cho hàm gọi.</p><details class="src"><summary>Xem mã gốc · dòng 750–787</summary><pre><i> 750</i>  void merge_phi_pt_vnd(GymRecord arr[], int left, int mid, int right) {
+<i> 751</i>      int n1 = mid - left + 1;
+<i> 752</i>      int n2 = right - mid;
+<i> 753</i>  
+<i> 754</i>      GymRecord* L = (GymRecord*)malloc(n1 * sizeof(GymRecord));
+<i> 755</i>      GymRecord* R = (GymRecord*)malloc(n2 * sizeof(GymRecord));
+<i> 756</i>  
+<i> 757</i>      if (L == NULL || R == NULL) {
+<i> 758</i>          free(L);
+<i> 759</i>          free(R);
+<i> 760</i>          return;
+<i> 761</i>      }
+<i> 762</i>  
+<i> 763</i>      for (int i = 0; i &lt; n1; i++)
+<i> 764</i>          L[i] = arr[left + i];
+<i> 765</i>  
+<i> 766</i>      for (int j = 0; j &lt; n2; j++)
+<i> 767</i>          R[j] = arr[mid + 1 + j];
+<i> 768</i>  
+<i> 769</i>      int i = 0, j = 0, k = left;
+<i> 770</i>  
+<i> 771</i>      while (i &lt; n1 &amp;&amp; j &lt; n2) {
+<i> 772</i>          if (L[i].phi_pt_vnd &lt;= R[j].phi_pt_vnd)
+<i> 773</i>              arr[k++] = L[i++];
+<i> 774</i>          else
+<i> 775</i>              arr[k++] = R[j++];
+<i> 776</i>      }
+<i> 777</i>  
+<i> 778</i>      while (i &lt; n1)
+<i> 779</i>          arr[k++] = L[i++];
+<i> 780</i>  
+<i> 781</i>      while (j &lt; n2)
+<i> 782</i>          arr[k++] = R[j++];
+<i> 783</i>  
+<i> 784</i>      free(L);
+<i> 785</i>      free(R);
+<i> 786</i>  }
+<i> 787</i>  </pre></details></article><article id="f788" class=""><small>DÒNG 788–796</small> &nbsp; <code>void MergeSort_phi_pt_vnd_Arr(GymRecord arr[], int left, int right)</code><h3>Merge Sort theo phí PT</h3><p>Chia đôi khi left &lt; right, sắp xếp hai nửa bằng đệ quy, rồi gọi merge_phi_pt_vnd. Đoạn một phần tử tự đúng.</p><p><strong>Khi bảo vệ</strong> · Menu 15. Θ(n log n), vùng trộn cực đại O(n), stack O(log n). Cờ thứ tự chỉ đáng tin khi trộn thành công.</p><details class="src"><summary>Xem mã gốc · dòng 788–796</summary><pre><i> 788</i>  void MergeSort_phi_pt_vnd_Arr(GymRecord arr[], int left, int right) {
+<i> 789</i>      if (left &lt; right) {
+<i> 790</i>          int mid = left + (right - left) / 2;
+<i> 791</i>          MergeSort_phi_pt_vnd_Arr(arr, left, mid);
+<i> 792</i>          MergeSort_phi_pt_vnd_Arr(arr, mid + 1, right);
+<i> 793</i>          merge_phi_pt_vnd(arr, left, mid, right);
+<i> 794</i>      }
+<i> 795</i>  }
+<i> 796</i>  </pre></details></article><article id="f797" class=""><small>DÒNG 797–834</small> &nbsp; <code>void merge_gia_goi_vnd(GymRecord arr[], int left, int mid, int right)</code><h3>Trộn hai đoạn theo giá gói</h3><p>Hai chỉ số i,j chỉ hai phần tử nhỏ nhất còn lại. Ghi phần tử nhỏ hơn vào arr[k], tăng k và chỉ số của bên vừa chọn. Khi một bên hết, chép hết bên kia.</p><p><strong>Khi bảo vệ</strong> · Điều kiện ≤ lấy bên trái trước nên giữ thứ tự bản ghi bằng giá. Rủi ro cấp phát giống hàm trộn phí.</p><details class="src"><summary>Xem mã gốc · dòng 797–834</summary><pre><i> 797</i>  void merge_gia_goi_vnd(GymRecord arr[], int left, int mid, int right) {
+<i> 798</i>      int n1 = mid - left + 1;
+<i> 799</i>      int n2 = right - mid;
+<i> 800</i>  
+<i> 801</i>      GymRecord* L = (GymRecord*)malloc(n1 * sizeof(GymRecord));
+<i> 802</i>      GymRecord* R = (GymRecord*)malloc(n2 * sizeof(GymRecord));
+<i> 803</i>  
+<i> 804</i>      if (L == NULL || R == NULL) {
+<i> 805</i>          free(L);
+<i> 806</i>          free(R);
+<i> 807</i>          return;
+<i> 808</i>      }
+<i> 809</i>  
+<i> 810</i>      for (int i = 0; i &lt; n1; i++)
+<i> 811</i>          L[i] = arr[left + i];
+<i> 812</i>  
+<i> 813</i>      for (int j = 0; j &lt; n2; j++)
+<i> 814</i>          R[j] = arr[mid + 1 + j];
+<i> 815</i>  
+<i> 816</i>      int i = 0, j = 0, k = left;
+<i> 817</i>  
+<i> 818</i>      while (i &lt; n1 &amp;&amp; j &lt; n2) {
+<i> 819</i>          if (L[i].gia_goi_vnd &lt;= R[j].gia_goi_vnd)
+<i> 820</i>              arr[k++] = L[i++];
+<i> 821</i>          else
+<i> 822</i>              arr[k++] = R[j++];
+<i> 823</i>      }
+<i> 824</i>  
+<i> 825</i>      while (i &lt; n1)
+<i> 826</i>          arr[k++] = L[i++];
+<i> 827</i>  
+<i> 828</i>      while (j &lt; n2)
+<i> 829</i>          arr[k++] = R[j++];
+<i> 830</i>  
+<i> 831</i>      free(L);
+<i> 832</i>      free(R);
+<i> 833</i>  }
+<i> 834</i>  </pre></details></article><article id="f835" class=""><small>DÒNG 835–843</small> &nbsp; <code>void MergeSort_gia_goi_vnd_Arr(GymRecord arr[], int left, int right)</code><h3>Merge Sort theo giá gói</h3><p>Nhận biên đóng, chia tại mid, xử lý [left,mid] và [mid+1,right], sau cùng ghép bằng merge_gia_goi_vnd.</p><p><strong>Khi bảo vệ</strong> · Menu 16 gọi với 0,n−1. Truyền n làm biên phải sẽ xử lý thừa một bản ghi. Θ(n log n) và ổn định khi chạy thành công.</p><details class="src"><summary>Xem mã gốc · dòng 835–843</summary><pre><i> 835</i>  void MergeSort_gia_goi_vnd_Arr(GymRecord arr[], int left, int right) {
+<i> 836</i>      if (left &lt; right) {
+<i> 837</i>          int mid = left + (right - left) / 2;
+<i> 838</i>          MergeSort_gia_goi_vnd_Arr(arr, left, mid);
+<i> 839</i>          MergeSort_gia_goi_vnd_Arr(arr, mid + 1, right);
+<i> 840</i>          merge_gia_goi_vnd(arr, left, mid, right);
+<i> 841</i>      }
+<i> 842</i>  }
+<i> 843</i>  </pre></details></article><article id="f844" class=""><small>DÒNG 844–851</small> &nbsp; <code>int LinearSearch_phi_pt_vnd_Arr(GymRecord arr[], int n, long long key)</code><h3>Tìm tuyến tính phí PT trên mảng</h3><p>So sánh từ arr[0] đến arr[n−1], trả i đầu tiên có phi_pt_vnd == key hoặc −1.</p><p><strong>Khi bảo vệ</strong> · Menu 19. O(1) nếu trúng đầu, O(n) xấu nhất, không cần sort.</p><details class="src"><summary>Xem mã gốc · dòng 844–851</summary><pre><i> 844</i>  int LinearSearch_phi_pt_vnd_Arr(GymRecord arr[], int n, long long key) {
+<i> 845</i>      for (int i = 0; i &lt; n; i++) {
+<i> 846</i>          if (arr[i].phi_pt_vnd == key)
+<i> 847</i>              return i;
+<i> 848</i>      }
+<i> 849</i>      return -1;
+<i> 850</i>  }
+<i> 851</i>  </pre></details></article><article id="f852" class=""><small>DÒNG 852–859</small> &nbsp; <code>int LinearSearch_gia_goi_vnd_Arr(GymRecord arr[], int n, long long key)</code><h3>Tìm tuyến tính giá gói trên mảng</h3><p>Quét lần lượt và so gia_goi_vnd. Trả chỉ số đầu tiên trong thứ tự hiện tại. Chỉ trả −1 sau khi hết vòng.</p><p><strong>Khi bảo vệ</strong> · Menu 20. Cùng O(n) xấu nhất với bản list. Dữ liệu mảng liên tiếp có thể giúp tận dụng bộ nhớ đệm, cần đo để kết luận.</p><details class="src"><summary>Xem mã gốc · dòng 852–859</summary><pre><i> 852</i>  int LinearSearch_gia_goi_vnd_Arr(GymRecord arr[], int n, long long key) {
+<i> 853</i>      for (int i = 0; i &lt; n; i++) {
+<i> 854</i>          if (arr[i].gia_goi_vnd == key)
+<i> 855</i>              return i;
+<i> 856</i>      }
+<i> 857</i>      return -1;
+<i> 858</i>  }
+<i> 859</i>  </pre></details></article><h2>06 · main() và toàn bộ menu</h2><aside><b>arraySortedBy chỉ mô tả thứ tự mảng.</b> 0 = chưa có bảo đảm, 1 = tăng theo phí PT, 2 = tăng theo giá gói. Không có cờ tương tự cho list. Các lệnh sort không trực tiếp ghi file. Hàm main đi từ dòng 860 đến 1278, dưới đây chia thành từng đoạn liên tiếp.</aside><article id="f860" class=""><small>DÒNG 860–880</small> &nbsp; <code>int main(void)</code><h3>Khởi động và cấp phát</h3><p>SetConsoleOutputCP và SetConsoleCP chọn UTF-8 cho đầu ra và đầu vào Windows. init(&amp;list) đặt danh sách rỗng. malloc cấp chỗ cho 10.050 GymRecord. Lỗi cấp phát trả 1. n là số phần tử đang dùng, arraySortedBy là trạng thái mảng. LARGE_INTEGER giữ bộ đếm 64 bit. QueryPerformanceFrequency đọc số tick mỗi giây một lần.</p><details class="src"><summary>Xem mã gốc · dòng 860–880</summary><pre><i> 860</i>  int main(void) {
+<i> 861</i>      SetConsoleOutputCP(CP_UTF8);
+<i> 862</i>      SetConsoleCP(CP_UTF8);
+<i> 863</i>  
+<i> 864</i>      LinkedList list;
+<i> 865</i>      init(&amp;list);
+<i> 866</i>  
+<i> 867</i>      GymRecord* records = (GymRecord*)malloc(MAX_RECORDS * sizeof(GymRecord));
+<i> 868</i>      if (records == NULL) {
+<i> 869</i>          printf("Memory allocation failed.\n");
+<i> 870</i>          return 1;
+<i> 871</i>      }
+<i> 872</i>      int n = 0;
+<i> 873</i>      int arraySortedBy = 0;
+<i> 874</i>  
+<i> 875</i>      char filename[256];
+<i> 876</i>      char input[32];
+<i> 877</i>      int choice;
+<i> 878</i>      LARGE_INTEGER frequency, start, end;
+<i> 879</i>      QueryPerformanceFrequency(&amp;frequency);
+<i> 880</i>  </pre></details></article><article id="f881" class=""><small>DÒNG 881–894</small> &nbsp; <code>main()</code><h3>Nạp dữ liệu ban đầu</h3><p>fgets đọc cả đường dẫn có khoảng trắng. strcspn tìm vị trí CR hoặc LF để cắt chuỗi. Nếu đọc tên hoặc loadCSV lỗi thì free(records) rồi trả 1. Thành công thì syncListToArray(&amp;list,records,&amp;n). Từ đây có hai bản dữ liệu trong RAM.</p><details class="src"><summary>Xem mã gốc · dòng 881–894</summary><pre><i> 881</i>      printf("Please enter your data file: ");
+<i> 882</i>      if (!fgets(filename, sizeof(filename), stdin)) {
+<i> 883</i>          free(records);
+<i> 884</i>          return 1;
+<i> 885</i>      }
+<i> 886</i>      filename[strcspn(filename, "\r\n")] = '\0';
+<i> 887</i>  
+<i> 888</i>      if (!loadCSV(&amp;list, filename)) {
+<i> 889</i>          printf("Failed to load data.\n");
+<i> 890</i>          free(records);
+<i> 891</i>          return 1;
+<i> 892</i>      }
+<i> 893</i>      syncListToArray(&amp;list, records, &amp;n);
+<i> 894</i>  </pre></details></article><article id="f895" class=""><small>DÒNG 895–946</small> &nbsp; <code>main()</code><h3>Vòng menu và lệnh 0</h3><p>while(1) in menu, fgets nhận chuỗi. sscanf đọc được một số nguyên từ 0 đến 20 thì dùng làm choice. Sai thì continue. Chuỗi như 5abc vẫn có thể được hiểu là 5. EOF hoặc 0 thoát vòng while. break trong case chỉ thoát switch, nhờ đó menu xuất hiện lại.</p><details class="src"><summary>Xem mã gốc · dòng 895–946</summary><pre><i> 895</i>      while (1) {
+<i> 896</i>          printf("\n+-------------------------------------------+\n");
+<i> 897</i>          printf("|             GYM USER MANAGER              |\n");
+<i> 898</i>          printf("+-------------------------------------------+\n");
+<i> 899</i>          printf("| So ban ghi: %-30d|\n", n);
+<i> 900</i>          printf("+-------------------------------------------+\n");
+<i> 901</i>          printf("| QUAN LY DU LIEU (CSV - CHUNG 2 CTDL)      |\n");
+<i> 902</i>          printf("| [1]  Xem 10 ban ghi dau                   |\n");
+<i> 903</i>          printf("| [2]  Them ban ghi moi                     |\n");
+<i> 904</i>          printf("| [3]  Cap nhat ban ghi theo ma             |\n");
+<i> 905</i>          printf("| [4]  Xoa ban ghi theo ma                  |\n");
+<i> 906</i>          printf("|                                           |\n");
+<i> 907</i>          printf("| SAP XEP - LINKED LIST                     |\n");
+<i> 908</i>          printf("| [5]  Insertion Sort - Phi PT              |\n");
+<i> 909</i>          printf("| [6]  Insertion Sort - Gia goi             |\n");
+<i> 910</i>          printf("| [7]  Quick Sort - Phi PT                  |\n");
+<i> 911</i>          printf("| [8]  Quick Sort - Gia goi                 |\n");
+<i> 912</i>          printf("|                                           |\n");
+<i> 913</i>          printf("| TIM KIEM - LINKED LIST                    |\n");
+<i> 914</i>          printf("| [9]  Binary Search - Phi PT               |\n");
+<i> 915</i>          printf("| [10] Binary Search - Gia goi              |\n");
+<i> 916</i>          printf("| [11] Linear Search - Phi PT               |\n");
+<i> 917</i>          printf("| [12] Linear Search - Gia goi              |\n");
+<i> 918</i>          printf("|                                           |\n");
+<i> 919</i>          printf("| SAP XEP - ARRAY                           |\n");
+<i> 920</i>          printf("| [13] Selection Sort - Phi PT              |\n");
+<i> 921</i>          printf("| [14] Selection Sort - Gia goi             |\n");
+<i> 922</i>          printf("| [15] Merge Sort - Phi PT                  |\n");
+<i> 923</i>          printf("| [16] Merge Sort - Gia goi                 |\n");
+<i> 924</i>          printf("|                                           |\n");
+<i> 925</i>          printf("| TIM KIEM - ARRAY                          |\n");
+<i> 926</i>          printf("| [17] Binary Search - Phi PT               |\n");
+<i> 927</i>          printf("| [18] Binary Search - Gia goi              |\n");
+<i> 928</i>          printf("| [19] Linear Search - Phi PT               |\n");
+<i> 929</i>          printf("| [20] Linear Search - Gia goi              |\n");
+<i> 930</i>          printf("|                                           |\n");
+<i> 931</i>          printf("| [0]  Thoat                                |\n");
+<i> 932</i>          printf("+-------------------------------------------+\n");
+<i> 933</i>          printf("Lua chon: ");
+<i> 934</i>  
+<i> 935</i>          if (!fgets(input, sizeof(input), stdin)) break;
+<i> 936</i>          if (sscanf(input, "%d", &amp;choice) != 1 || choice &lt; 0 || choice &gt; 20) {
+<i> 937</i>              printf("Vui long chon tu 0 den 20.\n");
+<i> 938</i>              continue;
+<i> 939</i>          }
+<i> 940</i>  
+<i> 941</i>          if (choice == 0) {
+<i> 942</i>              printf("\nDa thoat chuong trinh.\n");
+<i> 943</i>              break;
+<i> 944</i>          }
+<i> 945</i>  
+<i> 946</i>          switch (choice) {</pre></details></article><article id="f947" class=""><small>DÒNG 947–950</small> &nbsp; <code>main()</code><h3>1 · Xem danh sách</h3><p>showFirst10(&amp;list) duyệt thứ tự list hiện tại. Để xem kết quả vừa sort mảng, đọc bảng mẫu mà chính nhánh sort mảng in ra.</p><details class="src"><summary>Xem mã gốc · dòng 947–950</summary><pre><i> 947</i>              case 1:
+<i> 948</i>                  showFirst10(&amp;list);
+<i> 949</i>                  break;
+<i> 950</i>  </pre></details></article><article id="f951" class=""><small>DÒNG 951–956</small> &nbsp; <code>main()</code><h3>2 · Thêm</h3><p>Truyền &amp;n vì có tăng số phần tử. Khi addRecord trả true, đặt arraySortedBy = 0 vì bản ghi mới ở cuối có thể phá trật tự.</p><details class="src"><summary>Xem mã gốc · dòng 951–956</summary><pre><i> 951</i>              case 2:
+<i> 952</i>                  if (addRecord(&amp;list, records, &amp;n, filename)) {
+<i> 953</i>                      arraySortedBy = 0;
+<i> 954</i>                  }
+<i> 955</i>                  break;
+<i> 956</i>  </pre></details></article><article id="f957" class=""><small>DÒNG 957–962</small> &nbsp; <code>main()</code><h3>3 · Sửa</h3><p>Truyền n để tìm trong phạm vi hợp lệ. updateRecord thành công làm cờ về 0, dù giá mới tình cờ không đổi.</p><details class="src"><summary>Xem mã gốc · dòng 957–962</summary><pre><i> 957</i>              case 3:
+<i> 958</i>                  if (updateRecord(&amp;list, records, n, filename)) {
+<i> 959</i>                      arraySortedBy = 0;
+<i> 960</i>                  }
+<i> 961</i>                  break;
+<i> 962</i>  </pre></details></article><article id="f963" class=""><small>DÒNG 963–966</small> &nbsp; <code>main()</code><h3>4 · Xóa</h3><p>deleteRecord nhận &amp;n để giảm số lượng. Không đặt lại cờ vì bỏ đi một phần tử không làm đảo thứ tự còn lại.</p><details class="src"><summary>Xem mã gốc · dòng 963–966</summary><pre><i> 963</i>              case 4:
+<i> 964</i>                  deleteRecord(&amp;list, records, &amp;n, filename);
+<i> 965</i>                  break;
+<i> 966</i>  </pre></details></article><article id="f967" class="focus"><small>DÒNG 967–978</small> &nbsp; <code>main()</code><h3>5 · Insertion Sort phí PT</h3><p>Đo riêng lời gọi sắp xếp. showSortedList nhận true để kiểm tra phi_pt_vnd. Chia mili giây cho 1.000 để in giây.</p><details class="src"><summary>Xem mã gốc · dòng 967–978</summary><pre><i> 967</i>              case 5: {
+<i> 968</i>                  QueryPerformanceCounter(&amp;start);
+<i> 969</i>                  InsertionSort_phi_pt_vnd(&amp;list);
+<i> 970</i>                  QueryPerformanceCounter(&amp;end);
+<i> 971</i>  
+<i> 972</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i> 973</i>                  showSortedList(&amp;list, true, "INSERTION SORT");
+<i> 974</i>                  printf("Thoi gian Insertion Sort (Phi PT): %.6f giay (%.3f ms)\n",
+<i> 975</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i> 976</i>                  break;
+<i> 977</i>              }
+<i> 978</i>  </pre></details></article><article id="f979" class="focus"><small>DÒNG 979–990</small> &nbsp; <code>main()</code><h3>6 · Insertion Sort giá gói</h3><p>Thay khóa bằng gia_goi_vnd, truyền false cho hiển thị. Không cập nhật arraySortedBy vì mảng không bị đổi.</p><details class="src"><summary>Xem mã gốc · dòng 979–990</summary><pre><i> 979</i>              case 6: {
+<i> 980</i>                  QueryPerformanceCounter(&amp;start);
+<i> 981</i>                  InsertionSort_gia_goi_vnd(&amp;list);
+<i> 982</i>                  QueryPerformanceCounter(&amp;end);
+<i> 983</i>  
+<i> 984</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i> 985</i>                  showSortedList(&amp;list, false, "INSERTION SORT");
+<i> 986</i>                  printf("Thoi gian Insertion Sort (Gia goi): %.6f giay (%.3f ms)\n",
+<i> 987</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i> 988</i>                  break;
+<i> 989</i>              }
+<i> 990</i>  </pre></details></article><article id="f991" class=""><small>DÒNG 991–1002</small> &nbsp; <code>main()</code><h3>7 · Quick Sort phí PT</h3><p>Tính cả chi phí hàm bọc, đệ quy và duyệt lại tail. Dừng đồng hồ trước khi duyệt kiểm tra.</p><details class="src"><summary>Xem mã gốc · dòng 991–1002</summary><pre><i> 991</i>              case 7: {
+<i> 992</i>                  QueryPerformanceCounter(&amp;start);
+<i> 993</i>                  QuickSort_phi_pt_vnd(&amp;list);
+<i> 994</i>                  QueryPerformanceCounter(&amp;end);
+<i> 995</i>  
+<i> 996</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i> 997</i>                  showSortedList(&amp;list, true, "QUICK SORT");
+<i> 998</i>                  printf("Thoi gian Quick Sort (Phi PT): %.6f giay (%.3f ms)\n",
+<i> 999</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i>1000</i>                  break;
+<i>1001</i>              }
+<i>1002</i>  </pre></details></article><article id="f1003" class=""><small>DÒNG 1003–1014</small> &nbsp; <code>main()</code><h3>8 · Quick Sort giá gói</h3><p>Dùng QuickSort_gia_goi_vnd. Nếu vừa chạy 6, danh sách đã tăng theo giá, bất lợi cho chốt cuối. Muốn so công bằng hãy nạp lại cùng CSV.</p><details class="src"><summary>Xem mã gốc · dòng 1003–1014</summary><pre><i>1003</i>              case 8: {
+<i>1004</i>                  QueryPerformanceCounter(&amp;start);
+<i>1005</i>                  QuickSort_gia_goi_vnd(&amp;list);
+<i>1006</i>                  QueryPerformanceCounter(&amp;end);
+<i>1007</i>  
+<i>1008</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i>1009</i>                  showSortedList(&amp;list, false, "QUICK SORT");
+<i>1010</i>                  printf("Thoi gian Quick Sort (Gia goi): %.6f giay (%.3f ms)\n",
+<i>1011</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i>1012</i>                  break;
+<i>1013</i>              }
+<i>1014</i>  </pre></details></article><article id="f1015" class="focus"><small>DÒNG 1015–1038</small> &nbsp; <code>main()</code><h3>9 · Binary Search phí PT trên list</h3><p>Đọc tiền, không hợp lệ thì về menu. Luôn chạy InsertionSort_phi_pt_vnd ngoài khoảng đo. Đo runs lần với cùng key. Sau end gọi thêm một lần lấy Node*. Biểu thức điều kiện chỉ lấy &amp;found-&gt;data nếu tìm thấy, nếu không truyền NULL.</p><details class="src"><summary>Xem mã gốc · dòng 1015–1038</summary><pre><i>1015</i>              case 9: {
+<i>1016</i>                  printf("Nhap phi PT (VND): ");
+<i>1017</i>                  long long phi_pt;
+<i>1018</i>                  if (!readAmount(&amp;phi_pt)) break;
+<i>1019</i>  
+<i>1020</i>                  InsertionSort_phi_pt_vnd(&amp;list);
+<i>1021</i>                  volatile long long key = phi_pt;
+<i>1022</i>                  Node* volatile found = NULL;
+<i>1023</i>                  int runs = LIST_SEARCH_RUNS;
+<i>1024</i>  
+<i>1025</i>                  QueryPerformanceCounter(&amp;start);
+<i>1026</i>                  for (int a = 0; a &lt; runs; a++) {
+<i>1027</i>                      found = BSearch_phi_pt_vnd_List(&amp;list, key);
+<i>1028</i>                  }
+<i>1029</i>                  QueryPerformanceCounter(&amp;end);
+<i>1030</i>  
+<i>1031</i>                  found = BSearch_phi_pt_vnd_List(&amp;list, key);
+<i>1032</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1033</i>                  printRecordDetail(found != NULL ? &amp;found-&gt;data : NULL);
+<i>1034</i>                  printf("Thoi gian trung binh Binary Search - Linked List (Phi PT): %.3f us (%.6f ms)\n",
+<i>1035</i>                         search_time_us / runs, search_time_us / runs / 1000.0);
+<i>1036</i>                  break;
+<i>1037</i>              }
+<i>1038</i>  </pre></details></article><article id="f1039" class="focus"><small>DÒNG 1039–1062</small> &nbsp; <code>main()</code><h3>10 · Binary Search giá gói trên list</h3><p>Sắp theo giá dù đã chọn 6. Đo tìm nhị phân giá từ dòng 1049 đến 1053. Dòng 1055 ở ngoài khoảng đo. In µs/lượt và ms/lượt. Chính việc chuẩn bị có thể đổi thứ tự mà menu 1 hiển thị.</p><details class="src"><summary>Xem mã gốc · dòng 1039–1062</summary><pre><i>1039</i>              case 10: {
+<i>1040</i>                  printf("Nhap gia goi (VND): ");
+<i>1041</i>                  long long gia_goi;
+<i>1042</i>                  if (!readAmount(&amp;gia_goi)) break;
+<i>1043</i>  
+<i>1044</i>                  InsertionSort_gia_goi_vnd(&amp;list);
+<i>1045</i>                  volatile long long key = gia_goi;
+<i>1046</i>                  Node* volatile found = NULL;
+<i>1047</i>                  int runs = LIST_SEARCH_RUNS;
+<i>1048</i>  
+<i>1049</i>                  QueryPerformanceCounter(&amp;start);
+<i>1050</i>                  for (int a = 0; a &lt; runs; a++) {
+<i>1051</i>                      found = BSearch_gia_goi_vnd_List(&amp;list, key);
+<i>1052</i>                  }
+<i>1053</i>                  QueryPerformanceCounter(&amp;end);
+<i>1054</i>  
+<i>1055</i>                  found = BSearch_gia_goi_vnd_List(&amp;list, key);
+<i>1056</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1057</i>                  printRecordDetail(found != NULL ? &amp;found-&gt;data : NULL);
+<i>1058</i>                  printf("Thoi gian trung binh Binary Search - Linked List (Gia goi): %.3f us (%.6f ms)\n",
+<i>1059</i>                         search_time_us / runs, search_time_us / runs / 1000.0);
+<i>1060</i>                  break;
+<i>1061</i>              }
+<i>1062</i>  </pre></details></article><article id="f1063" class=""><small>DÒNG 1063–1085</small> &nbsp; <code>main()</code><h3>11 · Linear Search phí PT trên list</h3><p>Dùng trực tiếp thứ tự hiện có, không sort. Mỗi lượt dừng ở node đầu khớp. Nếu vừa chọn 9 và tìm 0 thì thường chỉ cần kiểm tra head.</p><details class="src"><summary>Xem mã gốc · dòng 1063–1085</summary><pre><i>1063</i>              case 11: {
+<i>1064</i>                  printf("Nhap phi PT (VND): ");
+<i>1065</i>                  long long phi_pt;
+<i>1066</i>                  if (!readAmount(&amp;phi_pt)) break;
+<i>1067</i>  
+<i>1068</i>                  volatile long long key = phi_pt;
+<i>1069</i>                  Node* volatile found = NULL;
+<i>1070</i>                  int runs = LIST_SEARCH_RUNS;
+<i>1071</i>  
+<i>1072</i>                  QueryPerformanceCounter(&amp;start);
+<i>1073</i>                  for (int a = 0; a &lt; runs; a++) {
+<i>1074</i>                      found = LinearSearch_phi_pt_vnd_List(&amp;list, key);
+<i>1075</i>                  }
+<i>1076</i>                  QueryPerformanceCounter(&amp;end);
+<i>1077</i>  
+<i>1078</i>                  found = LinearSearch_phi_pt_vnd_List(&amp;list, key);
+<i>1079</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1080</i>                  printRecordDetail(found != NULL ? &amp;found-&gt;data : NULL);
+<i>1081</i>                  printf("Thoi gian trung binh Linear Search - Linked List (Phi PT): %.3f us (%.6f ms)\n",
+<i>1082</i>                         search_time_us / runs, search_time_us / runs / 1000.0);
+<i>1083</i>                  break;
+<i>1084</i>              }
+<i>1085</i>  </pre></details></article><article id="f1086" class=""><small>DÒNG 1086–1108</small> &nbsp; <code>main()</code><h3>12 · Linear Search giá gói trên list</h3><p>Nhập key không âm, lặp LinearSearch_gia_goi_vnd_List, in kết quả và trung bình. Nếu không có giá đó, mỗi lượt phải quét hết.</p><details class="src"><summary>Xem mã gốc · dòng 1086–1108</summary><pre><i>1086</i>              case 12: {
+<i>1087</i>                  printf("Nhap gia goi (VND): ");
+<i>1088</i>                  long long gia_goi;
+<i>1089</i>                  if (!readAmount(&amp;gia_goi)) break;
+<i>1090</i>  
+<i>1091</i>                  volatile long long key = gia_goi;
+<i>1092</i>                  Node* volatile found = NULL;
+<i>1093</i>                  int runs = LIST_SEARCH_RUNS;
+<i>1094</i>  
+<i>1095</i>                  QueryPerformanceCounter(&amp;start);
+<i>1096</i>                  for (int a = 0; a &lt; runs; a++) {
+<i>1097</i>                      found = LinearSearch_gia_goi_vnd_List(&amp;list, key);
+<i>1098</i>                  }
+<i>1099</i>                  QueryPerformanceCounter(&amp;end);
+<i>1100</i>  
+<i>1101</i>                  found = LinearSearch_gia_goi_vnd_List(&amp;list, key);
+<i>1102</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1103</i>                  printRecordDetail(found != NULL ? &amp;found-&gt;data : NULL);
+<i>1104</i>                  printf("Thoi gian trung binh Linear Search - Linked List (Gia goi): %.3f us (%.6f ms)\n",
+<i>1105</i>                         search_time_us / runs, search_time_us / runs / 1000.0);
+<i>1106</i>                  break;
+<i>1107</i>              }
+<i>1108</i>  </pre></details></article><article id="f1109" class=""><small>DÒNG 1109–1121</small> &nbsp; <code>main()</code><h3>13 · Selection Sort phí PT</h3><p>Đo sắp xếp trên records[0…n−1]. Đặt cờ 1 rồi kiểm tra và in mẫu. Không thay đổi head hay tail.</p><details class="src"><summary>Xem mã gốc · dòng 1109–1121</summary><pre><i>1109</i>              case 13: {
+<i>1110</i>                  QueryPerformanceCounter(&amp;start);
+<i>1111</i>                  SelectionSort_phi_pt_vnd_Arr(records, n);
+<i>1112</i>                  QueryPerformanceCounter(&amp;end);
+<i>1113</i>                  arraySortedBy = 1;
+<i>1114</i>  
+<i>1115</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i>1116</i>                  showSortedArray(records, n, true, "SELECTION SORT");
+<i>1117</i>                  printf("Thoi gian Selection Sort - Array (Phi PT): %.6f giay (%.3f ms)\n",
+<i>1118</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i>1119</i>                  break;
+<i>1120</i>              }
+<i>1121</i>  </pre></details></article><article id="f1122" class=""><small>DÒNG 1122–1134</small> &nbsp; <code>main()</code><h3>14 · Selection Sort giá gói</h3><p>Đặt cờ 2, showSortedArray nhận false. Lần chọn 18 kế tiếp có thể bỏ bước chuẩn bị.</p><details class="src"><summary>Xem mã gốc · dòng 1122–1134</summary><pre><i>1122</i>              case 14: {
+<i>1123</i>                  QueryPerformanceCounter(&amp;start);
+<i>1124</i>                  SelectionSort_gia_goi_vnd_Arr(records, n);
+<i>1125</i>                  QueryPerformanceCounter(&amp;end);
+<i>1126</i>                  arraySortedBy = 2;
+<i>1127</i>  
+<i>1128</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i>1129</i>                  showSortedArray(records, n, false, "SELECTION SORT");
+<i>1130</i>                  printf("Thoi gian Selection Sort - Array (Gia goi): %.6f giay (%.3f ms)\n",
+<i>1131</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i>1132</i>                  break;
+<i>1133</i>              }
+<i>1134</i>  </pre></details></article><article id="f1135" class=""><small>DÒNG 1135–1164</small> &nbsp; <code>main()</code><h3>17 · Binary Search phí PT trên mảng</h3><p>Nếu cờ khác 1, dùng Selection Sort theo phí, đặt 1. Trong khoảng đo, hàm được gọi nhưng kết quả bị bỏ. Sau đó tính idx riêng và kiểm tra −1 trước khi truy cập. Trình biên dịch tối ưu có thể làm sai lệch phép đo.</p><details class="src"><summary>Xem mã gốc · dòng 1135–1164</summary><pre><i>1135</i>              case 17: {
+<i>1136</i>                  printf("Nhap phi PT (VND): ");
+<i>1137</i>                  long long key;
+<i>1138</i>                  if (!readAmount(&amp;key)) break;
+<i>1139</i>  
+<i>1140</i>                  if (arraySortedBy != 1) {
+<i>1141</i>                      SelectionSort_phi_pt_vnd_Arr(records, n);
+<i>1142</i>                      arraySortedBy = 1;
+<i>1143</i>                  }
+<i>1144</i>  
+<i>1145</i>                  QueryPerformanceCounter(&amp;start);
+<i>1146</i>                  for (int a = 0; a &lt; ARRAY_SEARCH_RUNS; a++) {
+<i>1147</i>                      BinarySearch_phi_pt_vnd_Arr(records, n, key);
+<i>1148</i>                  }
+<i>1149</i>                  QueryPerformanceCounter(&amp;end);
+<i>1150</i>  
+<i>1151</i>                  int idx = BinarySearch_phi_pt_vnd_Arr(records, n, key);
+<i>1152</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1153</i>  
+<i>1154</i>                  if (idx != -1) {
+<i>1155</i>                      printf("\nTim thay tai vi tri [%d] trong mang:", idx);
+<i>1156</i>                      printRecordDetail(&amp;records[idx]);
+<i>1157</i>                  } else {
+<i>1158</i>                      printRecordDetail(NULL);
+<i>1159</i>                  }
+<i>1160</i>                  printf("Thoi gian trung binh Binary Search - Array (Phi PT): %.6f us\n",
+<i>1161</i>                         search_time_us / ARRAY_SEARCH_RUNS);
+<i>1162</i>                  break;
+<i>1163</i>              }
+<i>1164</i>  </pre></details></article><article id="f1165" class=""><small>DÒNG 1165–1194</small> &nbsp; <code>main()</code><h3>18 · Binary Search giá gói trên mảng</h3><p>Nếu cờ khác 2, dùng Selection Sort giá. Trả chỉ số từ 0, in một bản ghi. Trường hợp code 17–18 đứng trước 15–16 là hợp lệ vì switch nhảy đến nhãn tương ứng và có break.</p><details class="src"><summary>Xem mã gốc · dòng 1165–1194</summary><pre><i>1165</i>              case 18: {
+<i>1166</i>                  printf("Nhap gia goi (VND): ");
+<i>1167</i>                  long long key;
+<i>1168</i>                  if (!readAmount(&amp;key)) break;
+<i>1169</i>  
+<i>1170</i>                  if (arraySortedBy != 2) {
+<i>1171</i>                      SelectionSort_gia_goi_vnd_Arr(records, n);
+<i>1172</i>                      arraySortedBy = 2;
+<i>1173</i>                  }
+<i>1174</i>  
+<i>1175</i>                  QueryPerformanceCounter(&amp;start);
+<i>1176</i>                  for (int a = 0; a &lt; ARRAY_SEARCH_RUNS; a++) {
+<i>1177</i>                      BinarySearch_gia_goi_vnd_Arr(records, n, key);
+<i>1178</i>                  }
+<i>1179</i>                  QueryPerformanceCounter(&amp;end);
+<i>1180</i>  
+<i>1181</i>                  int idx = BinarySearch_gia_goi_vnd_Arr(records, n, key);
+<i>1182</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1183</i>  
+<i>1184</i>                  if (idx != -1) {
+<i>1185</i>                      printf("\nTim thay tai vi tri [%d] trong mang:", idx);
+<i>1186</i>                      printRecordDetail(&amp;records[idx]);
+<i>1187</i>                  } else {
+<i>1188</i>                      printRecordDetail(NULL);
+<i>1189</i>                  }
+<i>1190</i>                  printf("Thoi gian trung binh Binary Search - Array (Gia goi): %.6f us\n",
+<i>1191</i>                         search_time_us / ARRAY_SEARCH_RUNS);
+<i>1192</i>                  break;
+<i>1193</i>              }
+<i>1194</i>  </pre></details></article><article id="f1195" class=""><small>DÒNG 1195–1207</small> &nbsp; <code>main()</code><h3>15 · Merge Sort phí PT</h3><p>Gọi MergeSort_phi_pt_vnd_Arr(records,0,n−1). Cờ thành 1. Phép đo gồm cấp và giải phóng mảng tạm trong merge.</p><details class="src"><summary>Xem mã gốc · dòng 1195–1207</summary><pre><i>1195</i>              case 15: {
+<i>1196</i>                  QueryPerformanceCounter(&amp;start);
+<i>1197</i>                  MergeSort_phi_pt_vnd_Arr(records, 0, n - 1);
+<i>1198</i>                  QueryPerformanceCounter(&amp;end);
+<i>1199</i>                  arraySortedBy = 1;
+<i>1200</i>  
+<i>1201</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i>1202</i>                  showSortedArray(records, n, true, "MERGE SORT");
+<i>1203</i>                  printf("Thoi gian Merge Sort - Array (Phi PT): %.6f giay (%.3f ms)\n",
+<i>1204</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i>1205</i>                  break;
+<i>1206</i>              }
+<i>1207</i>  </pre></details></article><article id="f1208" class=""><small>DÒNG 1208–1220</small> &nbsp; <code>main()</code><h3>16 · Merge Sort giá gói</h3><p>Gọi với đoạn đóng tương tự, đặt cờ 2. Nhánh 18 sau đó tìm trên mảng này nếu chưa có thay đổi làm mất cờ.</p><details class="src"><summary>Xem mã gốc · dòng 1208–1220</summary><pre><i>1208</i>              case 16: {
+<i>1209</i>                  QueryPerformanceCounter(&amp;start);
+<i>1210</i>                  MergeSort_gia_goi_vnd_Arr(records, 0, n - 1);
+<i>1211</i>                  QueryPerformanceCounter(&amp;end);
+<i>1212</i>                  arraySortedBy = 2;
+<i>1213</i>  
+<i>1214</i>                  double sort_time_ms = (double)(end.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart;
+<i>1215</i>                  showSortedArray(records, n, false, "MERGE SORT");
+<i>1216</i>                  printf("Thoi gian Merge Sort - Array (Gia goi): %.6f giay (%.3f ms)\n",
+<i>1217</i>                         sort_time_ms / 1000.0, sort_time_ms);
+<i>1218</i>                  break;
+<i>1219</i>              }
+<i>1220</i>  </pre></details></article><article id="f1221" class=""><small>DÒNG 1221–1246</small> &nbsp; <code>main()</code><h3>19 · Linear Search phí PT trên mảng</h3><p>Không sort. volatile int idx nhận kết quả mỗi lượt, sau đồng hồ tìm lại một lần để in. Đơn vị hiển thị ở đây là µs/lượt.</p><details class="src"><summary>Xem mã gốc · dòng 1221–1246</summary><pre><i>1221</i>              case 19: {
+<i>1222</i>                  printf("Nhap phi PT (VND): ");
+<i>1223</i>                  long long key;
+<i>1224</i>                  if (!readAmount(&amp;key)) break;
+<i>1225</i>  
+<i>1226</i>                  volatile int idx = -1;
+<i>1227</i>                  QueryPerformanceCounter(&amp;start);
+<i>1228</i>                  for (int a = 0; a &lt; ARRAY_SEARCH_RUNS; a++) {
+<i>1229</i>                      idx = LinearSearch_phi_pt_vnd_Arr(records, n, key);
+<i>1230</i>                  }
+<i>1231</i>                  QueryPerformanceCounter(&amp;end);
+<i>1232</i>  
+<i>1233</i>                  idx = LinearSearch_phi_pt_vnd_Arr(records, n, key);
+<i>1234</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1235</i>  
+<i>1236</i>                  if (idx != -1) {
+<i>1237</i>                      printf("\nTim thay tai vi tri [%d] trong mang:", idx);
+<i>1238</i>                      printRecordDetail(&amp;records[idx]);
+<i>1239</i>                  } else {
+<i>1240</i>                      printRecordDetail(NULL);
+<i>1241</i>                  }
+<i>1242</i>                  printf("Thoi gian trung binh Linear Search - Array (Phi PT): %.6f us\n",
+<i>1243</i>                         search_time_us / ARRAY_SEARCH_RUNS);
+<i>1244</i>                  break;
+<i>1245</i>              }
+<i>1246</i>  </pre></details></article><article id="f1247" class=""><small>DÒNG 1247–1274</small> &nbsp; <code>main()</code><h3>20 · Linear Search giá gói trên mảng</h3><p>Duyệt mảng hiện thời theo giá gói, trả chỉ số đầu tiên khớp hoặc −1. Thứ tự sau các lệnh trước ảnh hưởng cả thời gian và mã trả về.</p><details class="src"><summary>Xem mã gốc · dòng 1247–1274</summary><pre><i>1247</i>              case 20: {
+<i>1248</i>                  printf("Nhap gia goi (VND): ");
+<i>1249</i>                  long long key;
+<i>1250</i>                  if (!readAmount(&amp;key)) break;
+<i>1251</i>  
+<i>1252</i>                  volatile int idx = -1;
+<i>1253</i>                  QueryPerformanceCounter(&amp;start);
+<i>1254</i>                  for (int a = 0; a &lt; ARRAY_SEARCH_RUNS; a++) {
+<i>1255</i>                      idx = LinearSearch_gia_goi_vnd_Arr(records, n, key);
+<i>1256</i>                  }
+<i>1257</i>                  QueryPerformanceCounter(&amp;end);
+<i>1258</i>  
+<i>1259</i>                  idx = LinearSearch_gia_goi_vnd_Arr(records, n, key);
+<i>1260</i>                  double search_time_us = (double)(end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart;
+<i>1261</i>  
+<i>1262</i>                  if (idx != -1) {
+<i>1263</i>                      printf("\nTim thay tai vi tri [%d] trong mang:", idx);
+<i>1264</i>                      printRecordDetail(&amp;records[idx]);
+<i>1265</i>                  } else {
+<i>1266</i>                      printRecordDetail(NULL);
+<i>1267</i>                  }
+<i>1268</i>                  printf("Thoi gian trung binh Linear Search - Array (Gia goi): %.6f us\n",
+<i>1269</i>                         search_time_us / ARRAY_SEARCH_RUNS);
+<i>1270</i>                  break;
+<i>1271</i>              }
+<i>1272</i>          }
+<i>1273</i>      }
+<i>1274</i>  </pre></details></article><article id="f1275" class=""><small>DÒNG 1275–1278</small> &nbsp; <code>main()</code><h3>Kết thúc</h3><p>Sau khi thoát menu, freeList(&amp;list) giải phóng lần lượt các node. free(records) trả khối mảng một lần. return 0 báo chương trình kết thúc bình thường. Không có lệnh tự lưu khi thoát.</p><details class="src"><summary>Xem mã gốc · dòng 1275–1278</summary><pre><i>1275</i>      freeList(&amp;list);
+<i>1276</i>      free(records);
+<i>1277</i>      return 0;
+<i>1278</i>  }</pre></details></article><h2 id="bench">07 · Đọc kết quả và phản biện</h2>
+<table><tr><th>Trong file</th><th>Thời gian</th><th>Bộ nhớ phụ và đặc điểm</th></tr>
+<tr><td>Insertion · list</td><td>Θ(n) đến Θ(n²)</td><td>O(1), nối node, bản hiện tại có thể đảo khóa bằng.</td></tr>
+<tr><td>Quick · list</td><td>Chia cân đối Θ(n log n), lệch Θ(n²)</td><td>Stack thường O(log n), xấu O(n), đổi data, không ổn định.</td></tr>
+<tr><td>Selection · mảng</td><td>Θ(n²)</td><td>O(1), ít lần đổi nhưng vẫn quét tìm min, không ổn định.</td></tr>
+<tr><td>Merge · mảng</td><td>Θ(n log n)</td><td>O(n), ổn định khi trộn thành công.</td></tr>
+<tr><td>Binary · list / mảng</td><td>Θ(n) / O(log n) xấu nhất</td><td>O(1) cho riêng phép tìm. Cần tăng theo đúng khóa.</td></tr>
+<tr><td>Linear · cả hai</td><td>O(1) đến O(n)</td><td>O(1), không cần chuẩn bị thứ tự.</td></tr></table>
+<h3>Thời gian trên màn hình đo cái gì?</h3>
+<pre>Δ = end.QuadPart − start.QuadPart
+giây           = Δ / frequency.QuadPart
+ms cho sort    = Δ × 1.000 / frequency.QuadPart
+µs mỗi lần tìm = Δ × 1.000.000 / frequency.QuadPart / runs</pre>
+<p>QueryPerformanceCounter đọc mốc thời gian, QueryPerformanceFrequency cho tick mỗi giây. Ép double để giữ phần lẻ. Ví dụ giả định Δ = 25.000.000 tick với tần số 10.000.000 tick/giây. Tổng 2,5 giây cho một triệu lượt là 2,5 µs/lượt, tức 0,0025 ms/lượt. Không chia thời gian sort cho số bản ghi.</p>
+<p><strong>Giới hạn phép đo.</strong> Cùng một khóa lặp lại có thể hưởng lợi từ cache và dự đoán nhánh. Node* volatile found là biến con trỏ volatile. Case 17–18 bỏ kết quả trong vòng đo, nên có nguy cơ bị tối ưu. Case 19–20 có volatile idx nhưng chỉ riêng phép ghi volatile chưa bảo đảm toàn bộ công việc tính lại. Không khẳng định compiler chắc chắn đã xóa vòng lặp. Lần tìm sau end chỉ phục vụ hiển thị. Nếu cần đo chặt hơn, chuẩn bị sẵn loạt khóa có trúng và trượt, tiêu thụ kết quả, kiểm tra mã máy, lặp theo nhiều đợt và báo cáo cả chi phí chuẩn bị.</p>
+<p><strong>Phân biệt các phép so sánh.</strong> Để so cấu trúc, chọn cùng thuật toán như Linear Search trên cùng thứ tự. So Quick trên list với Merge trên mảng thay đổi đồng thời hai yếu tố. Muốn so thuật toán sort, nạp lại cùng CSV trước từng lượt. Mọi phép đo search ở đây là trung bình trên một khóa của người dùng, không phải trung bình trên mọi khách hàng.</p>
+<aside><b>Demo an toàn trước lớp</b><ol><li>Dùng bản sao CSV 100 dòng và một dòng tiêu đề. Chọn 1 rồi 6. Giải thích vì sao giá tăng mà tên khách có thể thay đổi thứ tự.</li><li>Chọn 10, nhập 1350000. Chọn 12 với cùng khóa. Đối chiếu giá, không yêu cầu cùng mã. Thử 123 để minh họa trường hợp không tìm thấy.</li><li>Chọn 15, sau đó 17 và nhập 0. Chỉ ra cờ 1. Tiếp tục 18, nhập 1350000 để minh họa phải đổi tiêu chí và sắp lại.</li><li>Chọn 2, 3, 4 với mã thử GYMTEST. Các lệnh này ghi lại file ngay. Không dùng bản duy nhất của nhóm. Chọn 0 để giải phóng bộ nhớ.</li></ol></aside>
+<p><b>Phạm vi đã kiểm tra.</b> Biên dịch bản đính kèm bằng GCC C11 -O2 trên Windows. Thử các lựa chọn 1–20 trên dữ liệu sao chép 100 bản ghi, trong đó thêm, sửa, xóa cùng mã thử. Cả tám nhánh sort báo đúng thứ tự với 100, 1.000 và 10.000 bản ghi. Tám nhánh tìm trả không thấy trên file chỉ có header. Đây là kiểm tra chức năng, chưa phải bộ số liệu đo hiệu năng đầy đủ. Chưa mô phỏng lỗi hết bộ nhớ hoặc lỗi ghi đĩa.</p>
+<h2 id="exam">08 · Cô hỏi, em trả lời</h2>
+<p>Đọc câu hỏi rồi trả lời thành tiếng trong 30–60 giây trước khi mở đáp án. Tự chấm 2 điểm nếu giải thích đúng cơ chế kèm ví dụ, 1 điểm nếu đúng ý chính nhưng không giải thích được, 0 nếu trả lời sai. Mỗi đề có ba câu phần cá nhân và hai câu toàn nhóm.</p>
+<button id="draw" class="go">Bốc đề 5 câu</button> <button id="answers">Mở tất cả đáp án</button><div id="mock" aria-live="polite"></div><h3>Lượt 1 · Cấu trúc và bộ nhớ</h3><details class="exam"><summary>01 · Em trình bày luồng dữ liệu từ lúc nhập tên file đến khi danh sách và mảng cùng có dữ liệu.</summary><p>main khởi tạo list, cấp mảng. loadCSV đọc từng dòng vào GymRecord tạm, appendRecord nối vào temp. Đọc thành công mới chuyển temp sang list. syncListToArray sao chép data và trả n. <a href="#f860">Dòng 860 ↗</a></p></details><details class="exam"><summary>02 · Một dòng CSV tương ứng với một khách hàng duy nhất đúng không?</summary><p>Một dòng là một bản ghi. Trong file mẫu có 10.000 mã bản ghi và 2.460 mã khách. Một khách có thể xuất hiện ở nhiều dòng. <a href="#f12">Dòng 12 ↗</a></p></details><details class="exam"><summary>03 · Vì sao cần cả GymRecord, Node và LinkedList?</summary><p>GymRecord mô tả 23 trường. Node thêm next cho một phần tử. LinkedList giữ hai đầu và số lượng cho cả chuỗi. Mảng chỉ cần GymRecord. <a href="#f38">Dòng 38 ↗</a></p></details><details class="exam"><summary>04 · Nếu thay struct Node* next bằng struct Node next thì sao?</summary><p>Kiểu đang định nghĩa chưa có kích thước hoàn chỉnh. Chứa trực tiếp chính nó sẽ cần lồng vô hạn. Con trỏ có kích thước xác định. <a href="#f38">Dòng 38 ↗</a></p></details><details class="exam"><summary>05 · Cô đưa một list bất kỳ. Em kiểm tra list đúng bằng cách nào?</summary><p>Rỗng thì hai đầu NULL và size 0. Nếu có dữ liệu, đi từ head phải gặp đúng size node khác nhau, node cuối là tail và tail-&gt;next bằng NULL. Có thể dùng hai con trỏ nhanh chậm để phát hiện chu trình. <a href="#f43">Dòng 43 ↗</a></p></details><details class="exam"><summary>06 · Tại sao init nhận LinkedList* thay vì LinkedList?</summary><p>C truyền tham số theo giá trị. Bản sao địa chỉ vẫn trỏ về biến gốc. Ghi qua A-&gt;head sửa biến gốc, còn sửa trường của bản sao struct chỉ tác động bản sao. <a href="#f49">Dòng 49 ↗</a></p></details><details class="exam"><summary>07 · Vì sao dùng sizeof(*PNode) chứ không dùng sizeof(PNode)?</summary><p>Biểu thức đầu lấy kích thước Node. Biểu thức sau chỉ lấy kích thước con trỏ. Trên bản thử là 752 và 8 byte. Cấp thiếu sẽ ghi vượt vùng nhớ. <a href="#f55">Dòng 55 ↗</a></p></details><details class="exam"><summary>08 · Biến record được dùng lại ở mỗi vòng đọc. Dữ liệu cũ có mất không?</summary><p>PNode-&gt;data = *record sao chép giá trị, kể cả các mảng char nằm bên trong. Nếu dùng char* trỏ ra ngoài, phép gán chỉ chép địa chỉ, phải xem lại quyền sở hữu. <a href="#f55">Dòng 55 ↗</a></p></details><details class="exam"><summary>09 · Cô bỏ tail đi, thêm cuối 10.000 lần thay đổi thế nào?</summary><p>Nếu mỗi lần phải đi từ đầu để tìm cuối, tổng chi phí là tổng độ dài các danh sách trước đó, Θ(n²). Giữ tail cho phép tổng thời gian nối Θ(n). <a href="#f55">Dòng 55 ↗</a></p></details><details class="exam"><summary>10 · Khi thêm node đầu tiên, sao phải đặt cả hai đầu?</summary><p>Chỉ có một node nên nó vừa là đầu vừa là cuối. Nếu quên head thì không duyệt được. Quên tail thì lần sau có thể bị coi là rỗng. <a href="#f55">Dòng 55 ↗</a></p></details><details class="exam"><summary>11 · Nếu free xong mới đọc next thì lỗi gì?</summary><p>Use after free. Phải lấy đường tới node tiếp theo khi node hiện tại còn hợp lệ. Mỗi malloc thành công cần được giải phóng đúng một lần. <a href="#f75">Dòng 75 ↗</a></p></details><details class="exam"><summary>12 · Tại sao temp ra khỏi loadCSV mà list vẫn dùng được?</summary><p>Các node do malloc cấp phát còn tồn tại đến free. *list = temp chép hai con trỏ và số lượng. Sau đó không được freeList(&amp;temp) vì sẽ giải phóng chính các node của list. <a href="#f125">Dòng 125 ↗</a></p></details><h3>Lượt 2 · Insertion Sort trên danh sách đơn</h3><details class="exam"><summary>13 · Em chứng minh tại sao thuật toán sắp xếp đúng.</summary><p>Trước mỗi vòng, sorted chứa đúng các node đã xử lý theo thứ tự không giảm. Mỗi vòng lấy một node mới, đặt giữa hai phần có khóa phù hợp và bảo toàn phần còn lại. Đến khi current bằng NULL, sorted chứa tất cả node. <a href="#f479">Dòng 479 ↗</a></p></details><details class="exam"><summary>14 · Nếu bỏ Node* next = current-&gt;next rồi cuối vòng dùng current = current-&gt;next thì sao?</summary><p>Sau chèn, next của current thuộc phần đã sắp. Có thể đi sai nhánh hoặc dừng luôn sau node đầu tiên, làm mất phần chưa xử lý. <a href="#f479">Dòng 479 ↗</a></p></details><details class="exam"><summary>15 · Vì sao điều kiện kiểm tra sorted == NULL được viết trước phép so sánh?</summary><p>Toán tử OR (hoặc) đánh giá từ trái qua phải. Khi vế đầu đúng, C bỏ qua vế sau nên tránh giải tham chiếu NULL. <a href="#f479">Dòng 479 ↗</a></p></details><details class="exam"><summary>16 · Cho 100 → 500, cần chèn 300. Em chỉ chính xác hai phép gán.</summary><p>temp dừng tại 100. Gán current-&gt;next = temp-&gt;next để nối 300 tới 500, sau đó temp-&gt;next = current để nối 100 tới 300. <a href="#f504">Dòng 504 ↗</a></p></details><details class="exam"><summary>17 · Nếu đảo thứ tự hai dòng nối thì thế nào?</summary><p>Sau temp-&gt;next = current, đọc lại temp-&gt;next lấy chính current. current-&gt;next trở thành current, tạo vòng tự trỏ và mất đường tới đuôi cũ qua liên kết đó. <a href="#f504">Dòng 504 ↗</a></p></details><details class="exam"><summary>18 · Em giải thích tại sao không cần tăng size và khi nào tail thay đổi.</summary><p>Không cấp phát hay bỏ node. Node vừa chèn có next bằng NULL thì nó chính là đuôi mới của phần đã sắp. Danh sách rỗng vẫn giữ hai đầu NULL. <a href="#f479">Dòng 479 ↗</a></p></details><details class="exam"><summary>19 · Mảng dữ liệu tăng dần có luôn là best case của Insertion Sort không?</summary><p>Với cách duyệt từ đầu sorted của nhóm, dãy tăng nghiêm ngặt phải đi tới cuối mỗi lần, Θ(n²). Giảm nghiêm ngặt thì chèn đầu liên tục, Θ(n). <a href="#f504">Dòng 504 ↗</a></p></details><details class="exam"><summary>20 · Insertion Sort của nhóm có ổn định không? Cô cần một phản ví dụ.</summary><p>Không. 1A → 2B → 2C trở thành 1A → 2C → 2B vì điều kiện trong là &lt;. Đổi riêng điều kiện trong thành ≤ để đi qua các phần tử bằng nhau. Giữ so sánh chèn đầu là &lt;. <a href="#f479">Dòng 479 ↗</a></p></details><details class="exam"><summary>21 · Nếu phí của mọi khách đều bằng 0 thì bản hiện tại chạy thế nào?</summary><p>Sau node đầu, mỗi node mới chèn ngay sau đầu vì 0 &lt; 0 sai. Thời gian Θ(n), thứ tự phía sau đầu bị đảo. Thay ≤ để ổn định có thể làm ca này thành Θ(n²) nếu không tối ưu tail. <a href="#f479">Dòng 479 ↗</a></p></details><details class="exam"><summary>22 · Nếu cô yêu cầu giảm dần mà vẫn giữ thứ tự bằng khóa thì sửa hai điều kiện ra sao?</summary><p>Chèn đầu khi khóa mới &gt; khóa đầu. Tiếp tục đi qua các node kế có khóa ≥ khóa mới. Phải sửa cả kiểm tra kết quả và logic tìm nhị phân nếu dùng thứ tự giảm. <a href="#f504">Dòng 504 ↗</a></p></details><h3>Lượt 3 · Binary Search và thời gian</h3><details class="exam"><summary>23 · Em có thể tìm giá gói sau khi chỉ sắp theo phí PT không?</summary><p>Không có bảo đảm. Loại nửa đoạn chỉ đúng khi đã sắp theo chính khóa tìm và đúng chiều. Case 10 gọi InsertionSort_gia_goi_vnd trước. <a href="#f1039">Dòng 1039 ↗</a></p></details><details class="exam"><summary>24 · Sao Binary Search của em không có right?</summary><p>Đoạn được xác định bởi node left và số lượng n. Đi n phần tử từ left sẽ vượt khỏi đoạn. Không cần lưu node cuối. <a href="#f621">Dòng 621 ↗</a></p></details><details class="exam"><summary>25 · Với 6 node, half bằng mấy và mid là node thứ mấy?</summary><p>half = 3. Đi ba bước từ node đầu sẽ tới node thứ tư. Nếu tìm phải còn 2 node, tìm trái còn 3 node. <a href="#f643">Dòng 643 ↗</a></p></details><details class="exam"><summary>26 · Giải thích số −1 trong n − half − 1.</summary><p>Có half node trước mid. Bản thân mid đã so sánh và bị loại, nên loại thêm một. Bỏ −1 có thể khiến kích thước đoạn vượt số node thật. <a href="#f621">Dòng 621 ↗</a></p></details><details class="exam"><summary>27 · Sau khi đi sang phải, vì sao vòng sau bắt đầu từ left mới?</summary><p>Mọi node tới hết mid nhỏ hơn khóa, không còn ứng viên. Đặt left = mid-&gt;next, rồi mid mới phải tính từ đầu đoạn mới. <a href="#f621">Dòng 621 ↗</a></p></details><details class="exam"><summary>28 · Binary Search của em O(log n) hay O(n)?</summary><p>O(log n) lần so sánh khóa trong trường hợp xấu nhất. Di chuyển next mất khoảng n/2 + n/4 + … &lt; n bước, và ngay lần đầu đã đi n/2. Tổng Θ(n) với list này, mảng O(log n) xấu nhất. <a href="#f643">Dòng 643 ↗</a></p></details><details class="exam"><summary>29 · Nếu tìm trúng ngay giữa lần đầu thì có O(1) không?</summary><p>Trên mảng có. Trên list của nhóm vẫn phải đi floor(n/2) liên kết mới biết khóa giữa, nên thời gian vẫn Θ(n). <a href="#f621">Dòng 621 ↗</a></p></details><details class="exam"><summary>30 · Cô cho 1.715 bản ghi có giá 1.350.000. Hàm trả bao nhiêu?</summary><p>Một node khớp hoặc một chỉ số khớp. Linear Search đưa kết quả đầu theo thứ tự hiện tại. Binary Search dừng tại mid khớp, không cam kết đầu tiên. <a href="#f621">Dòng 621 ↗</a></p></details><details class="exam"><summary>31 · Khi nào nên dùng Linear Search trên list này?</summary><p>Tìm một lần trên dữ liệu chưa sắp, nhất là khi khóa ở gần đầu. Linear không cần sort. Binary trên list hiện còn trả chi phí chuẩn bị cho mỗi lựa chọn menu. <a href="#f665">Dòng 665 ↗</a></p></details><details class="exam"><summary>32 · Em đo một lượt tìm hay một triệu lượt? Số hiển thị là gì?</summary><p>Bấm giờ một khối 1.000.000 lần tìm cùng khóa. Lấy chênh tick nhân 10⁶, chia tần số để ra tổng micro giây, rồi chia số lượt. Một lần gọi thêm ngoài khoảng đo lấy kết quả in. <a href="#f1015">Dòng 1015 ↗</a></p></details><details class="exam"><summary>33 · Tại sao số micro giây trên màn hình rất nhỏ nhưng cô phải chờ lâu?</summary><p>Đó là trung bình mỗi lượt. Thời gian chờ gồm chuẩn bị dữ liệu, một triệu lượt và hiển thị. Ví dụ giả định 70 µs/lượt ứng với khoảng 70 giây cho vòng đo. <a href="#f1039">Dòng 1039 ↗</a></p></details><details class="exam"><summary>34 · volatile có giải quyết mọi sai lệch benchmark không?</summary><p>Không. Nó buộc các truy cập volatile theo quy tắc C. Khóa lặp, cache, chi phí vòng lặp, tối ưu hóa và tải máy vẫn ảnh hưởng. Case 17–18 không dùng kết quả bên trong vòng đo. <a href="#f1135">Dòng 1135 ↗</a></p></details><h3>Lượt 4 · Chức năng của cả nhóm</h3><details class="exam"><summary>35 · Sau khi sort mảng, chọn 1 sao không thấy thứ tự vừa sắp?</summary><p>Case 1 đọc list. syncListToArray chỉ tạo bản sao lúc đầu. Hai cấu trúc có thể có thứ tự khác nhau sau khi sắp độc lập. <a href="#f947">Dòng 947 ↗</a></p></details><details class="exam"><summary>36 · Sao không cập nhật theo vị trí thứ i ở cả hai cấu trúc?</summary><p>Sau sort, cùng vị trí có thể là hai mã khác nhau. Phải tìm riêng node và chỉ số bằng ma_ban_ghi. <a href="#f392">Dòng 392 ↗</a></p></details><details class="exam"><summary>37 · Sau xóa có cần đặt arraySortedBy = 0 không?</summary><p>Không cần nếu trạng thái cũ đúng. Xóa và dịch trái bảo toàn thứ tự tương đối. Thêm cuối hoặc thay đổi giá có thể phá thứ tự nên reset cờ. <a href="#f963">Dòng 963 ↗</a></p></details><details class="exam"><summary>38 · Nối cuối O(1), tại sao cả chức năng thêm vẫn O(n)?</summary><p>Dò trùng mã O(n), ghi lại file O(n). Nối node và ghi một ô mảng mới là các bước O(1). <a href="#f347">Dòng 347 ↗</a></p></details><details class="exam"><summary>39 · Nếu xóa phần tử duy nhất, những biến nào phải đổi?</summary><p>head = tail = NULL, size và n về 0, giải phóng node. Khối mảng vẫn giữ dung lượng cũ đến lúc thoát. File chỉ còn tiêu đề. <a href="#f431">Dòng 431 ↗</a></p></details><details class="exam"><summary>40 · Nếu nhập sai tiền sau khi đổi tên có hoàn tác không?</summary><p>Không. Chuỗi đã ghi vào hai bản RAM trước khi kiểm tra tiền. Có thể sửa thiết kế bằng cách xác thực bản tạm rồi cập nhật cùng lúc. <a href="#f392">Dòng 392 ↗</a></p></details><details class="exam"><summary>41 · Nếu mất điện khi ghi file, nhóm có bảo toàn dữ liệu cũ không?</summary><p>Không bảo đảm. Chế độ w cắt file cũ. Nên ghi file tạm, kiểm tra ghi và đóng thành công rồi thay thế file đích có xử lý lỗi. <a href="#f166">Dòng 166 ↗</a></p></details><details class="exam"><summary>42 · Mã bị trùng trong file CSV gốc có bị từ chối không?</summary><p>loadCSV không kiểm tra duy nhất. addRecord mới kiểm tra mã rỗng hoặc trùng. Các hàm tìm mã dừng ở kết quả đầu, nên file có mã trùng dễ làm đồng bộ sai. <a href="#f125">Dòng 125 ↗</a></p></details><details class="exam"><summary>43 · Sao lấy 10 mẫu lại chia 9? Nếu n bằng 1 thì sao?</summary><p>Mười điểm từ đầu đến cuối tạo chín khoảng. Với n ≤ 10 nhánh đầu đúng nên code in mọi bản ghi. Đếm từ 0, lúc in cộng 1. <a href="#f260">Dòng 260 ↗</a></p></details><details class="exam"><summary>44 · Tại sao Quick Sort phải tìm before?</summary><p>Danh sách đơn chỉ có next. Đệ quy trái kết thúc ngay trước pivot nên cần đi từ start tìm node có next bằng pivot. Đệ quy không được chứa pivot lần nữa. <a href="#f545">Dòng 545 ↗</a></p></details><details class="exam"><summary>45 · Nếu toàn bộ phí PT bằng nhau, Quick Sort có bị chậm không?</summary><p>Có. Mọi phần tử đều thỏa ≤ pivot, chốt cuối ít thay đổi vị trí. Mỗi tầng còn m − 1 node, tổng Θ(n²), độ sâu O(n). Có thể cân nhắc phân hoạch ba phía. <a href="#f575">Dòng 575 ↗</a></p></details><details class="exam"><summary>46 · Giữ một Node* rồi Quick Sort, nó còn chỉ đúng khách ban đầu không?</summary><p>Địa chỉ node vẫn hợp lệ nhưng Swap đổi toàn bộ data. Với Insertion Sort đổi next, quan hệ địa chỉ node và bản ghi giữ nguyên. <a href="#f473">Dòng 473 ↗</a></p></details><details class="exam"><summary>47 · Selection Sort so sánh bao nhiêu lần với 10.000 phần tử?</summary><p>10.000 × 9.999 / 2 = 49.995.000 lần so sánh khóa. Tối đa 9.999 lần Swap. Dữ liệu đã sắp vẫn phải tìm min mỗi lượt. <a href="#f683">Dòng 683 ↗</a></p></details><details class="exam"><summary>48 · Merge Sort dùng bộ nhớ O(n log n) hay O(n)?</summary><p>Vùng tạm cực đại đồng thời O(n). Hai lời gọi con kết thúc trước khi trộn cha. Cộng stack O(log n). Tổng dung lượng cấp phát tích lũy qua nhiều lượt có thể lớn hơn bộ nhớ đỉnh. <a href="#f750">Dòng 750 ↗</a></p></details><details class="exam"><summary>49 · Trong merge vì sao có hai vòng while cuối?</summary><p>Vòng chính dừng khi một bên hết. Một bên còn phần đuôi đã sắp. Hai vòng chép nốt xử lý cả hai khả năng. Khi bằng chọn trái giúp ổn định. <a href="#f797">Dòng 797 ↗</a></p></details><details class="exam"><summary>50 · Nếu Merge Sort cấp phát thất bại, Binary Search có chắc đúng không?</summary><p>Không. merge trả về im lặng, main vẫn đặt cờ sorted. showSortedArray có thể báo sai nhưng không hủy cờ. Nên truyền trạng thái lỗi ngược lên main. <a href="#f1195">Dòng 1195 ↗</a></p></details><details class="exam"><summary>51 · Em thiết kế phép đo công bằng giữa các cấu trúc thế nào?</summary><p>Cùng dữ liệu gốc, cùng số lượng 100, 1.000, 10.000, cùng khóa và thứ tự, cùng mức tối ưu. Nạp lại trước mỗi sort, tách thời gian chuẩn bị, thử trúng và trượt, kiểm tra kết quả thật sự được dùng. Đo thay đổi một yếu tố mỗi lần. <a href="#f1015">Dòng 1015 ↗</a></p></details><details class="exam"><summary>52 · Nếu cô yêu cầu tìm tất cả dòng giá 1.350.000, em chọn cách nào?</summary><p>Với list, quét tuyến tính và thu mọi kết quả. Nếu đã sắp có thể dừng khi vượt khóa. Với mảng tăng, tìm cận trái rồi duyệt k phần tử bằng khóa, O(log n + k). <a href="#f665">Dòng 665 ↗</a></p></details><footer>Gym User Manager · Đối chiếu theo bản tích hợp 1.278 dòng · <a href="#top">Trở về đầu</a></footer></main><script>const el=id=>document.getElementById(id);
+let pos=0;
+const states=[
+['Khởi tạo','∅','500A → 100B → 300C → 500D'],
+['Chèn A vào danh sách rỗng','500A','100B → 300C → 500D'],
+['100 < 500 nên B làm đầu','100B → 500A','300C → 500D'],
+['Giữ next = D rồi nối C giữa B và A','100B → 300C → 500A','500D'],
+['500 < 500 sai. D đứng trước A, đuôi vẫn là A','100B → 300C → 500D → 500A','∅']];
+function show(){const [text,a,b]=states[pos];el('stage').textContent=pos+'/4 · '+text;el('chain').textContent='Đã sắp       '+a+'\nChưa xử lý   '+b;el('back').disabled=!pos;el('next').disabled=pos===4}
+el('back').onclick=()=>{pos--;show()};el('next').onclick=()=>{pos++;show()};show();
+const qs=[...document.querySelectorAll('details.exam')];
+function sample(items,n){let a=items.slice(),r=[];while(n--)r.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return r}
+el('draw').onclick=()=>{let box=el('mock');box.innerHTML='<h3>Đề thử · 10 điểm</h3>';for(let q of [...sample(qs.slice(0,34),3),...sample(qs.slice(34),2)]){let d=q.cloneNode(true);d.open=false;box.append(d)}};
+el('answers').onclick=()=>{let open=qs.some(q=>!q.open);qs.forEach(q=>q.open=open);el('answers').textContent=open?'Đóng tất cả đáp án':'Mở tất cả đáp án'};</script></html>
